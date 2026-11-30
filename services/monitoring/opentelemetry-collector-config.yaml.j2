@@ -94,11 +94,11 @@ processors:
         value: docker_swarm
         action: upsert
 {% if env("S3_BUCKET_NAME_AI_TRACES", "") and env("AWS_ACCESS_KEY_ID", "") and env("AWS_SECRET_ACCESS_KEY", "") %}
-  # keep only the vendors chatbot (service.name=s4l-ai) server spans of
-  # /v1/chat/completions
+  # keep only the vendors chatbot server spans of /v1/chat/completions (the
+  # filter processor DROPS what matches, hence the negation)
   filter/keep_s4l_ai_chat_completions:
     error_mode: ignore
     traces:
       span:
-        - 'not (resource.attributes["service.name"] == "s4l-ai" and IsMatch(attributes["http.route"], "^/v1/chat/completions"))'
+        - 'not IsMatch(attributes["http.route"], "^/v1/chat/completions")'
 {% endif %}
