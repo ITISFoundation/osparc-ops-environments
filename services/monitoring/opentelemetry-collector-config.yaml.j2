@@ -20,7 +20,7 @@ exporters:
     traces_endpoint: ${K8S_MONITORING_PRIVATE_ENDPOINT}/traces/insert/opentelemetry/v1/traces
     auth:
       authenticator: basicauth/kubernetes
-{% if not env("S3_BUCKET_NAME_AI_TRACES", "") and not env("AWS_ACCESS_KEY_ID", "") and notenv("AWS_SECRET_ACCESS_KEY", "") %}
+{% if not env("S3_BUCKET_NAME_AI_TRACES", "") and not env("AWS_ACCESS_KEY_ID", "") and not env("AWS_SECRET_ACCESS_KEY", "") %}
   awss3/s4l_ai_archive:
     marshaler: otlp_json
     s3uploader:
