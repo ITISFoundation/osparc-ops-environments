@@ -20,7 +20,7 @@ exporters:
     traces_endpoint: ${K8S_MONITORING_PRIVATE_ENDPOINT}/traces/insert/opentelemetry/v1/traces
     auth:
       authenticator: basicauth/kubernetes
-{% if env("S3_BUCKET_NAME_AI_TRACES", "") and env("AWS_ACCESS_KEY_ID", "") and env("AWS_SECRET_ACCESS_KEY", "") %}
+{% if not env("S3_BUCKET_NAME_AI_TRACES", "") and not env("AWS_ACCESS_KEY_ID", "") and notenv("AWS_SECRET_ACCESS_KEY", "") %}
   awss3/s4l_ai_archive:
     marshaler: otlp_json
     s3uploader:
@@ -51,7 +51,7 @@ service:
       receivers: [otlp]
       exporters: [otlphttp/kubernetes]
       processors: [batch,filter/drop_healthcheck,resource/swarm_cluster]
-{% if env("S3_BUCKET_NAME_AI_TRACES", "") and env("AWS_ACCESS_KEY_ID", "") and env("AWS_SECRET_ACCESS_KEY", "") %}
+{% if not env("S3_BUCKET_NAME_AI_TRACES", "") and not env("AWS_ACCESS_KEY_ID", "") and not env("AWS_SECRET_ACCESS_KEY", "") %}
     # archive the s4l-ai (vendors chatbot) chat-completions traces to AWS S3
     traces/s4l_ai_archive:
       receivers: [otlp]
@@ -93,7 +93,7 @@ processors:
       - key: cluster
         value: docker_swarm
         action: upsert
-{% if env("S3_BUCKET_NAME_AI_TRACES", "") and env("AWS_ACCESS_KEY_ID", "") and env("AWS_SECRET_ACCESS_KEY", "") %}
+{% if not env("S3_BUCKET_NAME_AI_TRACES", "") and not env("AWS_ACCESS_KEY_ID", "") and notenv("AWS_SECRET_ACCESS_KEY", "") %}
   # keep only the vendors chatbot server spans of /v1/chat/completions (the
   # filter processor DROPS what matches, hence the negation)
   filter/keep_s4l_ai_chat_completions:
