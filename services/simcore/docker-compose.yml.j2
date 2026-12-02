@@ -744,6 +744,7 @@ services:
       - monitored
       - public
     deploy:
+      replicas: 1
       labels:
         - traefik.enable=true
         - io.simcore.zone=${TRAEFIK_SIMCORE_ZONE}
@@ -754,8 +755,7 @@ services:
         - traefik.tcp.routers.postgres.tls=false
         - traefik.tcp.routers.postgres.rule=HostSNI(`*`)
       update_config:
-        parallelism: 2
-        order: start-first
+        order: stop-first
         failure_action: continue
         delay: 10s
       restart_policy:
