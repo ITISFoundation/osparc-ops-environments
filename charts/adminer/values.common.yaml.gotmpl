@@ -1,12 +1,17 @@
 # https://hub.docker.com/r/library/adminer/tags
 
+{{- $port := 8080 }}
+{{- $pathPrefix := "/adminer/simcore" }}
+{{- $stripPrefix := printf "%s-strip-prefix" .Release.Name }}
+{{- $addTrailingSlash := printf "%s-add-trailing-slash" .Release.Name }}
+
 generic-app:
   image:
     repository: adminer
     tag: 4.8.1
-  containerPort: 8080
+  containerPort: {{ $port }}
   service:
-    port: 8080
+    port: {{ $port }}
   env:
     ADMINER_DEFAULT_SERVER: {{ requiredEnv "POSTGRES_HOST" }}
     ADMINER_DESIGN: nette
@@ -37,7 +42,64 @@ generic-app:
       cpu: 500m
       memory: 128Mi
 
-pathPrefix: adminer
+  ingresses:
+    - host: {{ requiredEnv "K8S_MONITORING_FQDN" | quote }}
+      annotations:
+        traefik.ingress.kubernetes.io/router.tls: "true"
+        traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/router.middlewares: >-
+          {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }},
+          {{ .Release.Namespace }}_{{ $addTrailingSlash }}@kubernetescrd,
+          {{ .Release.Namespace }}_{{ $stripPrefix }}@kubernetescrd
+      paths:
+        - path: {{ $pathPrefix }}
+          pathType: Prefix
 
-kubernetesMonitoringFqdn: {{ requiredEnv "K8S_MONITORING_FQDN" }}
-basicAuthMiddleware: {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef | quote }}
+  extraObjects:
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: {{ $stripPrefix }}
+      spec:
+        stripPrefix:
+          prefixes:
+            - {{ $pathPrefix }}
+    # adminer links its css relatively, so /adminer must become /adminer/
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: {{ $addTrailingSlash }}
+      spec:
+        redirectRegex:
+          regex: ^(https?://[^/]+{{ $pathPrefix }})$
+          replacement: ${1}/
+          permanent: true
+
+  networkPolicy:
+    enabled: true
+    ingress:
+      # TCP: Traefik -> adminer UI
+      - action: Allow
+        protocol: TCP
+        source:
+          # traefik runs with hostNetwork; scope by private CIDRs, same
+          # approach as other charts in this repo.
+          nets:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+        destination:
+          ports:
+            - {{ $port }}
+    egress:
+      # TCP: adminer -> postgres
+      # shortcut: private networks only, add CIDRs when a database lives elsewhere
+      - action: Allow
+        protocol: TCP
+        destination:
+          nets:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+          ports:
+            - {{ requiredEnv "POSTGRES_PORT" }}

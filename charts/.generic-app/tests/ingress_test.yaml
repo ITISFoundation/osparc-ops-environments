@@ -18,6 +18,7 @@ tests:
             - path: /
               pathType: Prefix
         - nameSuffix: admin
+          host: admin.example.com
           ingressClassName: nginx
           serviceName: other
           annotations:
@@ -39,6 +40,9 @@ tests:
       - documentIndex: 0
         notExists:
           path: metadata.annotations
+      - documentIndex: 0
+        notExists:
+          path: spec.rules[0].host
       - documentIndex: 0
         equal:
           path: spec.rules[0].http.paths[0]
@@ -63,6 +67,10 @@ tests:
           path: metadata.annotations
           value:
             foo: bar
+      - documentIndex: 1
+        equal:
+          path: spec.rules[0].host
+          value: admin.example.com
       - documentIndex: 1
         equal:
           path: spec.rules[0].http.paths[0].backend.service.name

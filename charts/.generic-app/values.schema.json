@@ -77,6 +77,7 @@
         "required": ["paths"],
         "properties": {
           "nameSuffix": { "type": "string" },
+          "host": { "type": "string" },
           "annotations": { "type": "object" },
           "ingressClassName": { "type": "string" },
           "serviceName": { "type": "string" },

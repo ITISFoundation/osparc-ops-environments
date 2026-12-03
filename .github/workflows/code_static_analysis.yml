@@ -46,6 +46,22 @@ jobs:
       - name: Render helmfile templates
         run: make --directory ./charts helmfile-template
 
+      - name: Detect generic-app chart changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: changes
+        with:
+          filters: |
+            generic_app:
+              - 'charts/.generic-app/**'
+
+      - name: Unittest generic-app chart
+        if: steps.changes.outputs.generic_app == 'true'
+        # NOTE: keep in sync with HELM_UNITTEST_VERSION in charts/.tools.Makefile
+        run: >-
+          docker run --rm
+          --volume "$PWD/charts/.generic-app:/apps"
+          helmunittest/helm-unittest:4.3.2-1.3.0 .
+
   trivy-scan-charts:
     runs-on: ubuntu-22.04
 

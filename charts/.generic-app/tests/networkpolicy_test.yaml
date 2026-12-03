@@ -11,17 +11,29 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: selects the release pods and denies all traffic without rules
+  - it: renders a calico network policy
+    set:
+      networkPolicy.enabled: true
+    asserts:
+      - isKind:
+          of: NetworkPolicy
+      - isAPIVersion:
+          of: projectcalico.org/v3
+
+  - it: selects the release pods
     set:
       networkPolicy.enabled: true
     asserts:
       - equal:
-          path: spec.podSelector.matchLabels
-          value:
-            app.kubernetes.io/name: my-svc
-            app.kubernetes.io/instance: my-svc
+          path: spec.selector
+          value: app.kubernetes.io/name == "my-svc" && app.kubernetes.io/instance == "my-svc"
+
+  - it: denies all traffic without rules
+    set:
+      networkPolicy.enabled: true
+    asserts:
       - equal:
-          path: spec.policyTypes
+          path: spec.types
           value:
             - Ingress
             - Egress
@@ -37,19 +49,17 @@ tests:
       networkPolicy:
         enabled: true
         ingress:
-          - from:
-              - podSelector:
-                  matchLabels:
-                    app.kubernetes.io/instance: "{{ .Release.Name }}-client"
+          - action: Allow
+            source:
+              selector: app.kubernetes.io/instance == "{{ .Release.Name }}-client"
         egress:
-          - to:
-              - podSelector:
-                  matchLabels:
-                    app.kubernetes.io/instance: "{{ .Release.Name }}-db"
+          - action: Allow
+            destination:
+              selector: app.kubernetes.io/instance == "{{ .Release.Name }}-db"
     asserts:
       - equal:
-          path: spec.ingress[0].from[0].podSelector.matchLabels["app.kubernetes.io/instance"]
-          value: my-svc-client
+          path: spec.ingress[0].source.selector
+          value: app.kubernetes.io/instance == "my-svc-client"
       - equal:
-          path: spec.egress[0].to[0].podSelector.matchLabels["app.kubernetes.io/instance"]
-          value: my-svc-db
+          path: spec.egress[0].destination.selector
+          value: app.kubernetes.io/instance == "my-svc-db"

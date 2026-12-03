@@ -24,4 +24,7 @@ spec:
                 port:
                   name: http
           {{- end }}
+      {{- with $ingress.host }}
+      host: {{ . | quote }}
+      {{- end }}
 {{- end }}
