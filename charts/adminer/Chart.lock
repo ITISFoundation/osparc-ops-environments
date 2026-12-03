@@ -1,0 +1,6 @@
+dependencies:
+- name: generic-app
+  repository: file://../.generic-app
+  version: 0.0.1
+digest: sha256:2b466b7080fb8e09b7fa245e5f6f3e524c1fcf4f7db046803d3b75093f39bc7e
+generated: "2026-12-03T12:03:47.225649687+01:00"

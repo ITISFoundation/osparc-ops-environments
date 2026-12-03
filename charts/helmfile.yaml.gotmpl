@@ -284,6 +284,26 @@ releases:
     values:
       - ./headlamp/values.yaml.gotmpl
 
+  - name: adminer
+    namespace: adminer
+    chart: ./adminer
+    createNamespace: false
+    needs:
+      - {{ .Values.sharedOps.traefik.namespace }}/traefik
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./adminer/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./adminer/namespace.yaml"]
+    values:
+      - ./adminer/values.common.yaml.gotmpl
+
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}
   - name: aws-ebs-csi-driver
     namespace: aws-ebs-csi-driver
