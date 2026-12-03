@@ -1,0 +1,11 @@
+apiVersion: v2
+name: generic-app
+description: >-
+  Workload chart for apps that ship no upstream helm chart: Deployment and Service
+  from flat values. App-specific resources (Ingress, NetworkPolicy, middlewares)
+  stay in the consuming chart, which depends on this one.
+type: application
+
+version: 0.0.1
+
+appVersion: 0.0.1 # unused

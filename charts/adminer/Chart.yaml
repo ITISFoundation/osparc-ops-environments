@@ -1,0 +1,13 @@
+apiVersion: v2
+name: adminer
+
+type: application
+
+version: 0.0.1 # unused
+
+appVersion: 0.0.1 # unused
+
+dependencies:
+  - name: generic-app
+    version: 0.0.1
+    repository: "file://../.generic-app"

@@ -1,0 +1,43 @@
+# https://hub.docker.com/r/library/adminer/tags
+
+generic-app:
+  image:
+    repository: adminer
+    tag: 4.8.1
+  containerPort: 8080
+  service:
+    port: 8080
+  env:
+    ADMINER_DEFAULT_SERVER: {{ requiredEnv "POSTGRES_HOST" }}
+    ADMINER_DESIGN: nette
+    ADMINER_PLUGINS: json-column
+  nodeSelector:
+    node-role.kubernetes.io/ops: ""
+  podSecurityContext:
+    runAsNonRoot: true
+    # uid/gid of the adminer user owning the docroot inside the image
+    runAsUser: 999
+    runAsGroup: 999
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    # no readOnlyRootFilesystem: the image entrypoint symlinks ./adminer.css into the docroot
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  probes:
+    # adminer serves / from the first millisecond, so the chart default adds nothing
+    startup: null
+  resources:
+    requests:
+      cpu: 100m
+      memory: 32Mi
+    limits:
+      cpu: 500m
+      memory: 128Mi
+
+pathPrefix: adminer
+
+kubernetesMonitoringFqdn: {{ requiredEnv "K8S_MONITORING_FQDN" }}
+basicAuthMiddleware: {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef | quote }}

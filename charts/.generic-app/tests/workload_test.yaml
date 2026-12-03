@@ -1,0 +1,61 @@
+suite: workload
+templates:
+  - templates/deployment.yaml
+  - templates/secret.yaml
+values:
+  - values/base.yaml
+release:
+  name: my-svc
+tests:
+  - it: renders a Deployment for the release
+    asserts:
+      - template: templates/deployment.yaml
+        isKind:
+          of: Deployment
+      - template: templates/deployment.yaml
+        equal:
+          path: metadata.name
+          value: my-svc
+      - template: templates/deployment.yaml
+        equal:
+          path: spec.replicas
+          value: 1
+
+  - it: uses the release selector labels in selector and pod template
+    asserts:
+      - template: templates/deployment.yaml
+        equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: my-svc
+            app.kubernetes.io/instance: my-svc
+      - template: templates/deployment.yaml
+        isSubset:
+          path: spec.template.metadata.labels
+          content:
+            app.kubernetes.io/name: my-svc
+            app.kubernetes.io/instance: my-svc
+
+  - it: omits the secret checksum annotation without secretEnv
+    asserts:
+      - template: templates/deployment.yaml
+        notExists:
+          path: spec.template.metadata.annotations
+
+  - it: accepts the global map helm injects into every subchart
+    set:
+      global:
+        imageRegistry: registry.example.com
+    asserts:
+      - template: templates/deployment.yaml
+        isKind:
+          of: Deployment
+
+  - it: omits the security contexts the values do not set
+    asserts:
+      - template: templates/deployment.yaml
+        notExists:
+          path: spec.template.spec.securityContext
+      - template: templates/deployment.yaml
+        notExists:
+          path: spec.template.spec.containers[0].securityContext
