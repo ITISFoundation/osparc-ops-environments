@@ -8,6 +8,6 @@ version: 0.0.1 # unused
 appVersion: 0.0.1 # unused
 
 dependencies:
-  - name: generic-app
-    version: 0.0.1
-    repository: "file://../.generic-app"
+  - name: app-template
+    version: 5.3.0
+    repository: oci://ghcr.io/bjw-s-labs/helm

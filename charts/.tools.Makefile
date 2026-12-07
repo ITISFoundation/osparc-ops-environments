@@ -12,8 +12,6 @@ HELMFILE_EXPECTED_VERSION := 1.1.6
 # NOTE: keep in sync with version used in github workflows (actions)
 TRIVY_EXPECTED_VERSION := 0.75.0
 
-HELM_UNITTEST_VERSION := 1.3.0
-
 #
 # Helpers
 #
@@ -45,8 +43,6 @@ endef
 .verify-trivy-installation: guard-TRIVY_EXPECTED_VERSION
 	$(call verify_tool_installation,trivy,$(TRIVY_EXPECTED_VERSION),--version)
 
-.PHONY: .verify-helm-unittest-installation
-
 #
 # Installing tools
 #
@@ -72,8 +68,3 @@ install-trivy: guard-TRIVY_EXPECTED_VERSION
 		https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
 		| sudo sh -s -- -b /usr/local/bin v$(TRIVY_EXPECTED_VERSION)
 	@trivy --version
-
-.PHONY: install-helm-unittest
-install-helm-unittest: guard-HELM_UNITTEST_VERSION
-	@helm plugin install https://github.com/helm-unittest/helm-unittest.git \
-	 --version v$(HELM_UNITTEST_VERSION)
