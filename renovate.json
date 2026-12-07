@@ -1,9 +1,27 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["helpers:pinGitHubActionDigests"],
+  "extends": ["helpers:pinGitHubActionDigests", "docker:pinDigests"],
   "schedule": ["* 0-4 * * *"],
   "labels": ["renovate"],
   "minimumReleaseAge": "60 days",
   "dependencyDashboard": true,
-  "enabledManagers": ["helmv3", "helmfile", "github-actions"]
+  "enabledManagers": ["helmv3", "helmfile", "github-actions", "custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Custom chart with image settings not supported by helm values",
+      "managerFilePatterns": ["/^charts/adminer/values\\.common\\.yaml\\.gotmpl$/"],
+      "matchStrings": [
+        "repository: (?<depName>adminer)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "docker:pinDigests excludes helmv3 but not helmfile; OCI chart versions cannot carry a digest",
+      "matchManagers": ["helmfile"],
+      "pinDigests": false
+    }
+  ]
 }
