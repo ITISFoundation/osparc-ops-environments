@@ -8,8 +8,7 @@
   "enabledManagers": ["helmv3", "helmfile", "github-actions"],
   "helmfile": {
     "managerFilePatterns": [
-      "/(^|/)helmfile\\.ya?ml$/",
-      "/(^|/)helmfile\\.simcore\\.ya?ml$/"
+      "/^charts/helmfile\\.yaml\\.gotmpl$/"
     ]
   }
 }
