@@ -16,14 +16,14 @@ TRIVY_EXPECTED_VERSION := 0.75.0
 # Helpers
 #
 
-# $(call verify_tool_installation,tool,expected_version,version_command)
+# $(call verify_tool_installation,tool,expected_version)
 define verify_tool_installation
 	@if ! command -v $(1) >/dev/null 2>&1; then \
 		echo "'$(1)' is not installed. Install version $(2) to continue."; \
 		echo "Try 'make install-$(1)'"; \
 		exit 1; \
 	fi
-	@if ! $(1) $(3) | grep -q "$(2)"; then \
+	@if ! $(1) --version | grep -q "$(2)"; then \
 		echo "WARNING: installed $(1) version does not match" > /dev/stderr; \
 		echo "Expected $(1) version:'$(2)'. Please, update!" > /dev/stderr; \
 		echo "Try 'make install-$(1)'" > /dev/stderr; \
@@ -37,11 +37,11 @@ endef
 
 .PHONY: .verify-helmfile-installation
 .verify-helmfile-installation: guard-HELMFILE_EXPECTED_VERSION
-	$(call verify_tool_installation,helmfile,$(HELMFILE_EXPECTED_VERSION),--version)
+	$(call verify_tool_installation,helmfile,$(HELMFILE_EXPECTED_VERSION))
 
 .PHONY: .verify-trivy-installation
 .verify-trivy-installation: guard-TRIVY_EXPECTED_VERSION
-	$(call verify_tool_installation,trivy,$(TRIVY_EXPECTED_VERSION),--version)
+	$(call verify_tool_installation,trivy,$(TRIVY_EXPECTED_VERSION))
 
 #
 # Installing tools
