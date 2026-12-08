@@ -6,7 +6,7 @@ include ${REPO_BASE_DIR}/scripts/common.Makefile
 # Vars
 #
 
-CHART_DIRS := $(dir $(wildcard $(REPO_BASE_DIR)/charts/*/Chart.yaml))
+CHART_DIRS := $(wildcard $(REPO_BASE_DIR)/charts/*/) # intended: ignore hidden folders
 CHART_NAMES := $(patsubst $(REPO_BASE_DIR)/charts/%/,%,$(CHART_DIRS))
 
 #
