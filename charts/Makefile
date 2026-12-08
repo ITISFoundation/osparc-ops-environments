@@ -59,7 +59,7 @@ $(TRIVY_TEMPLATES_DIR):
 	@rm -rf $(TRIVY_TEMPLATES_DIR)
 	@$(MAKE) --no-print-directory helmfile-template \
 		HELMFILE_EXTRA_ARGS="--output-dir $(TRIVY_TEMPLATES_DIR) \
-							 --output-dir-template={{.OutputDir}}"
+							 --output-dir-template={{.OutputDir}}/{{.Release.Name}}"
 
 #
 # Public / Exposed targets
