@@ -71,5 +71,8 @@ jobs:
       - name: Generate helm templates
         run: make --directory ./charts "$TRIVY_TEMPLATES_DIR"
 
+      - name: Check Trivy coverage
+        run: make --directory ./charts/.ci-deployment check-trivy-coverage
+
       - name: Run trivy scan
         run: make --directory ./charts trivy-scan
