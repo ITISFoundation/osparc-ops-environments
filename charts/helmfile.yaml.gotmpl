@@ -286,7 +286,8 @@ releases:
 
   - name: adminer
     namespace: adminer
-    chart: ./adminer
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 5.3.0
     createNamespace: false
     needs:
       - {{ .Values.sharedOps.traefik.namespace }}/traefik

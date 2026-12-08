@@ -5,145 +5,144 @@
 {{- $stripPrefix := printf "%s-strip-prefix" .Release.Name }}
 {{- $addTrailingSlash := printf "%s-add-trailing-slash" .Release.Name }}
 
-app-template:
-  controllers:
-    adminer:
-      replicas: 1
-      pod:
+controllers:
+  adminer:
+    replicas: 1
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        # adminer:6.3.1 is Alpine-based and its USER is the non-numeric name
+        # "adminer" (uid 100/gid 101) — kubelet cannot verify non-root from a
+        # name, so the uid must be pinned. On an image version bump, re-check
+        # the uid in the image's /etc/passwd.
+        runAsUser: 100
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      nodeSelector:
+        node-role.kubernetes.io/ops: ""
+    containers:
+      adminer:
+        image:
+          repository: adminer
+          tag: "6.3.1"
+          digest: "sha256:7fee0b5a0992f5641b47d4dc788468dbf044fd0487a57500b349f135dbd65886"
+        env:
+          ADMINER_DEFAULT_SERVER: {{ requiredEnv "POSTGRES_ENDPOINT" | quote }}
+          ADMINER_DESIGN: nette
+        # no readOnlyRootFilesystem: the image entrypoint symlinks ./adminer.css into the docroot
         securityContext:
-          runAsNonRoot: true
-          # adminer:6.3.1 is Alpine-based and its USER is the non-numeric name
-          # "adminer" (uid 100/gid 101) — kubelet cannot verify non-root from a
-          # name, so the uid must be pinned. On an image version bump, re-check
-          # the uid in the image's /etc/passwd.
-          runAsUser: 100
-          runAsGroup: 101
-          seccompProfile:
-            type: RuntimeDefault
-        nodeSelector:
-          node-role.kubernetes.io/ops: ""
-      containers:
-        adminer:
-          image:
-            repository: adminer
-            tag: "6.3.1"
-            digest: "sha256:7fee0b5a0992f5641b47d4dc788468dbf044fd0487a57500b349f135dbd65886"
-          env:
-            ADMINER_DEFAULT_SERVER: {{ requiredEnv "POSTGRES_ENDPOINT" | quote }}
-            ADMINER_DESIGN: nette
-          # no readOnlyRootFilesystem: the image entrypoint symlinks ./adminer.css into the docroot
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-          resources:
-            requests:
-              cpu: 100m
-              memory: 32Mi
-            limits:
-              cpu: 500m
-              memory: 128Mi
-          probes:
-            # adminer serves / from the first millisecond, so a startup probe adds nothing;
-            # the chart renders no probes by default, so readiness/liveness are set explicitly
-            readiness:
-              enabled: true
-              custom: true
-              spec:
-                httpGet:
-                  path: /
-                  port: {{ $port }}
-                periodSeconds: 10
-                timeoutSeconds: 5
-                failureThreshold: 3
-            liveness:
-              enabled: true
-              custom: true
-              spec:
-                httpGet:
-                  path: /
-                  port: {{ $port }}
-                periodSeconds: 10
-                timeoutSeconds: 5
-                failureThreshold: 5
-  service:
-    adminer:
-      ports:
-        http:
-          port: {{ $port }}
-          targetPort: {{ $port }}
-  ingress:
-    adminer:
-      annotations:
-        traefik.ingress.kubernetes.io/router.tls: "true"
-        traefik.ingress.kubernetes.io/router.entrypoints: websecure
-        traefik.ingress.kubernetes.io/router.middlewares: >-
-          {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }},
-          {{ .Release.Namespace }}_{{ $addTrailingSlash }}@kubernetescrd,
-          {{ .Release.Namespace }}_{{ $stripPrefix }}@kubernetescrd
-      hosts:
-        - host: {{ requiredEnv "K8S_MONITORING_FQDN" | quote }}
-          paths:
-            - path: {{ $pathPrefix }}
-              pathType: Prefix
-  rawResources:
-    strip-prefix:
-      manifest:
-        apiVersion: traefik.io/v1alpha1
-        kind: Middleware
-        metadata: {}
-        spec:
-          stripPrefix:
-            prefixes:
-              - {{ $pathPrefix }}
-    # adminer links its css relatively, so /adminer must become /adminer/
-    add-trailing-slash:
-      manifest:
-        apiVersion: traefik.io/v1alpha1
-        kind: Middleware
-        metadata: {}
-        spec:
-          redirectRegex:
-            regex: ^(https?://[^/]+{{ $pathPrefix }})$
-            replacement: ${1}/
-            permanent: true
-    network-policy:
-      forceRename: {{ .Release.Name }}
-      manifest:
-        apiVersion: projectcalico.org/v3
-        kind: NetworkPolicy
-        metadata: {}
-        spec:
-          selector: >-
-            app.kubernetes.io/name == "{{ .Release.Name }}"
-            && app.kubernetes.io/instance == "{{ .Release.Name }}"
-          types:
-            - Ingress
-            - Egress
-          ingress:
-            # TCP: Traefik -> adminer UI
-            - action: Allow
-              protocol: TCP
-              source:
-                # traefik runs with hostNetwork; scope by private CIDRs, same
-                # approach as other charts in this repo.
-                nets:
-                  - 10.0.0.0/8
-                  - 172.16.0.0/12
-                  - 192.168.0.0/16
-              destination:
-                ports:
-                  - {{ $port }}
-          egress:
-            # TCP: adminer -> postgres
-            # shortcut: private networks only, add CIDRs when a database lives elsewhere
-            - action: Allow
-              protocol: TCP
-              destination:
-                nets:
-                  - 10.0.0.0/8
-                  - 172.16.0.0/12
-                  - 192.168.0.0/16
-                ports:
-                  - {{ requiredEnv "POSTGRES_PORT" }}
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 32Mi
+          limits:
+            cpu: 500m
+            memory: 128Mi
+        probes:
+          # adminer serves / from the first millisecond, so a startup probe adds nothing;
+          # the chart renders no probes by default, so readiness/liveness are set explicitly
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 5
+service:
+  adminer:
+    ports:
+      http:
+        port: {{ $port }}
+        targetPort: {{ $port }}
+ingress:
+  adminer:
+    annotations:
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.middlewares: >-
+        {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }},
+        {{ .Release.Namespace }}_{{ $addTrailingSlash }}@kubernetescrd,
+        {{ .Release.Namespace }}_{{ $stripPrefix }}@kubernetescrd
+    hosts:
+      - host: {{ requiredEnv "K8S_MONITORING_FQDN" | quote }}
+        paths:
+          - path: {{ $pathPrefix }}
+            pathType: Prefix
+rawResources:
+  strip-prefix:
+    manifest:
+      apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata: {}
+      spec:
+        stripPrefix:
+          prefixes:
+            - {{ $pathPrefix }}
+  # adminer links its css relatively, so /adminer must become /adminer/
+  add-trailing-slash:
+    manifest:
+      apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata: {}
+      spec:
+        redirectRegex:
+          regex: ^(https?://[^/]+{{ $pathPrefix }})$
+          replacement: ${1}/
+          permanent: true
+  network-policy:
+    forceRename: {{ .Release.Name }}
+    manifest:
+      apiVersion: projectcalico.org/v3
+      kind: NetworkPolicy
+      metadata: {}
+      spec:
+        selector: >-
+          app.kubernetes.io/name == "{{ .Release.Name }}"
+          && app.kubernetes.io/instance == "{{ .Release.Name }}"
+        types:
+          - Ingress
+          - Egress
+        ingress:
+          # TCP: Traefik -> adminer UI
+          - action: Allow
+            protocol: TCP
+            source:
+              # traefik runs with hostNetwork; scope by private CIDRs, same
+              # approach as other charts in this repo.
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+            destination:
+              ports:
+                - {{ $port }}
+        egress:
+          # TCP: adminer -> postgres
+          # shortcut: private networks only, add CIDRs when a database lives elsewhere
+          - action: Allow
+            protocol: TCP
+            destination:
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+              ports:
+                - {{ requiredEnv "POSTGRES_PORT" }}

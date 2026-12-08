@@ -6,7 +6,9 @@ include ${REPO_BASE_DIR}/scripts/common.Makefile
 # Vars
 #
 
-CHART_DIRS := $(wildcard $(REPO_BASE_DIR)/charts/*/) # intended: ignore hidden folders
+# only charts with their own Chart.yaml render into a directory named after them;
+# releases referencing an upstream chart render under the upstream chart's name
+CHART_DIRS := $(dir $(wildcard $(REPO_BASE_DIR)/charts/*/Chart.yaml))
 CHART_NAMES := $(patsubst $(REPO_BASE_DIR)/charts/%/,%,$(CHART_DIRS))
 
 #

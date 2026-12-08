@@ -14,7 +14,7 @@ misconfigurations:
   #
   - id: AVD-KSV-0014
     paths:
-      - "adminer/charts/app-template/templates/common.yaml"
+      - "app-template/templates/common.yaml"
     statement: >
       The adminer image entrypoint symlinks ./adminer.css into its docroot on
       start, so the container needs a writable root filesystem. The namespace

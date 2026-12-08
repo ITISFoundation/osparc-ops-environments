@@ -8,8 +8,8 @@
   "enabledManagers": ["helmv3", "helmfile", "github-actions", "custom.regex"],
   "customManagers": [
     {
-      "customType": "regex",
-      "description": "Custom chart with image settings not supported by helm values",
+      "customType": "regex", // exception. avoid using custom regex unless absolutely necessary
+      "description": "Manage adminer image in helm chart",
       "managerFilePatterns": ["/^charts/adminer/values\\.common\\.yaml\\.gotmpl$/"],
       "matchStrings": [
         "repository: (?<depName>adminer)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
