@@ -43,7 +43,6 @@ endef
 .verify-trivy-installation: guard-TRIVY_EXPECTED_VERSION
 	$(call verify_tool_installation,trivy,$(TRIVY_EXPECTED_VERSION))
 
-
 #
 # Installing tools
 #

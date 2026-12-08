@@ -172,13 +172,6 @@ if [ "$start_opsstack" -eq 0 ]; then
     call_make "." up
     popd
 
-    # -------------------------------- Adminer -------------------------------
-    log_info "starting adminer..."
-    service_dir="${repo_basedir}"/services/adminer
-    pushd "${service_dir}"
-    call_make "." up
-    popd
-
     # only start minio for the local deployment
     #
     if [ "$minio_enabled" -eq 0 ]; then
