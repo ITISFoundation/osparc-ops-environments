@@ -15,6 +15,15 @@
         "repository: (?<depName>adminer)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex", // exception. avoid using custom regex unless absolutely necessary
+      "description": "Manage filestash image in helm chart",
+      "managerFilePatterns": ["/^charts/filestash/values\\.common\\.yaml\\.gotmpl$/"],
+      "matchStrings": [
+        "repository: docker\\.io/(?<depName>machines/filestash)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [

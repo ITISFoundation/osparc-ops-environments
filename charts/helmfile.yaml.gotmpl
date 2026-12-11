@@ -305,6 +305,27 @@ releases:
     values:
       - ./adminer/values.common.yaml.gotmpl
 
+  - name: filestash
+    namespace: filestash
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 5.3.0
+    createNamespace: false
+    needs:
+      - {{ .Values.sharedOps.traefik.namespace }}/traefik
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./filestash/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./filestash/namespace.yaml"]
+    values:
+      - ./filestash/values.common.yaml.gotmpl
+
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}
   - name: aws-ebs-csi-driver
     namespace: aws-ebs-csi-driver
