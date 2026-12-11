@@ -20,10 +20,10 @@ services:
         # for reservations cpu / memory see the min usage
         limits:
           memory: 300M # Determined from prometheus cadvisor actual usage on master, which was <100M
-          cpus: '0.5' # For now: same as autoscaling service
+          cpus: '1.5'
         reservations:
           memory: 100M # Determined from prometheus cadvisor actual usage on master, which was <100M
-          cpus: '0.1' # For now: same as autoscaling service
+          cpus: '0.1'
       placement:
         constraints:
           - node.labels.simcore==true
@@ -47,7 +47,7 @@ services:
           cpus: "0.1"
           memory: "128M"
         limits:
-          cpus: "0.5"
+          cpus: "1.5"
           memory: "512M"
 
   agent:
@@ -194,7 +194,7 @@ services:
           cpus: "0.1"
           memory: "64M"
         limits:
-          cpus: "0.5"
+          cpus: "1.5"
           memory: "128M"
 
   invitations:
@@ -226,7 +226,7 @@ services:
           cpus: "0.1"
           memory: "64M"
         limits:
-          cpus: "0.5"
+          cpus: "1.5"
           memory: "256M"
 
   webserver:
@@ -323,7 +323,7 @@ services:
           cpus: "0.1"
           memory: "256M"
         limits:
-          cpus: "0.5"
+          cpus: "1.5"
           memory: "512M"
 
   wb-garbage-collector:
@@ -625,7 +625,7 @@ services:
       resources:
         limits:
           memory: 256M
-          cpus: '0.5'
+          cpus: '1.5'
         reservations:
           memory: 128M
           cpus: '0.1'
@@ -734,7 +734,7 @@ services:
       resources:
         limits:
           memory: 256M
-          cpus: '0.5'
+          cpus: '1.5'
         reservations:
           memory: 64M
           cpus: '0.1'
@@ -1007,7 +1007,7 @@ services:
       resources:
         limits:
           memory: 512M
-          cpus: '0.5'
+          cpus: '1.5'
         reservations:
           memory: 128M
           cpus: '0.1'
@@ -1067,7 +1067,7 @@ services:
       resources:
         limits:
           memory: 500M
-          cpus: '0.5'
+          cpus: '1.5'
         reservations:
           memory: 50M
           cpus: '0.1'
@@ -1111,7 +1111,7 @@ services:
           cpus: "0.1"
           memory: "256M"
         limits:
-          cpus: "0.5"
+          cpus: "1.5"
           memory: "512M"
 
 volumes:
