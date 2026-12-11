@@ -4,7 +4,11 @@
 
 {{- $port := 8334 }}
 {{- $pathPrefix := "/filestash" }}
+{{- $addTrailingSlash := printf "%s-add-trailing-slash" .Release.Name }}
 {{- $configJson := tpl (readFile "config.json.gotmpl") . }}
+{{- $s3AccessKey := requiredEnv "FILESTASH_S3_ACCESS_KEY" }}
+{{- $s3SecretKey := requiredEnv "FILESTASH_S3_SECRET_KEY" }}
+{{- $s3Endpoint := requiredEnv "FILESTASH_S3_ENDPOINT" }}
 
 controllers:
   filestash:
@@ -54,13 +58,14 @@ controllers:
             cpu: "1"
             memory: 256Mi
         probes:
-          # the chart renders no probes by default, so readiness/liveness are set explicitly
+          # the chart renders no probes by default, so readiness/liveness are set explicitly;
+          # requires trailing `/`
           readiness:
             enabled: true
             custom: true
             spec:
               httpGet:
-                path: {{ $pathPrefix }}
+                path: {{ printf "%s/" $pathPrefix }}
                 port: {{ $port }}
               periodSeconds: 10
               timeoutSeconds: 5
@@ -70,7 +75,7 @@ controllers:
             custom: true
             spec:
               httpGet:
-                path: {{ $pathPrefix }}
+                path: {{ printf "%s/" $pathPrefix }}
                 port: {{ $port }}
               periodSeconds: 10
               timeoutSeconds: 5
@@ -116,7 +121,10 @@ ingress:
     annotations:
       traefik.ingress.kubernetes.io/router.tls: "true"
       traefik.ingress.kubernetes.io/router.entrypoints: websecure
-      traefik.ingress.kubernetes.io/router.middlewares: {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }}
+      # redirect first: visitors authenticate once on the canonical (slash) URL
+      traefik.ingress.kubernetes.io/router.middlewares: >-
+        {{ .Release.Namespace }}_{{ $addTrailingSlash }}@kubernetescrd,
+        {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }}
     hosts:
       - host: {{ requiredEnv "K8S_MONITORING_FQDN" | quote }}
         paths:
@@ -132,6 +140,17 @@ rawResources:
       metadata: {}
       stringData:
         config.json: {{ $configJson | quote }}
+  # 404 without trailing slash
+  add-trailing-slash:
+    manifest:
+      apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata: {}
+      spec:
+        redirectRegex:
+          regex: ^(https?://[^/]+{{ $pathPrefix }})$
+          replacement: ${1}/
+          permanent: true
   network-policy:
     forceRename: {{ .Release.Name }}
     manifest:

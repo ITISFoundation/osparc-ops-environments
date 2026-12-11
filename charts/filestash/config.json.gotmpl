@@ -3,7 +3,7 @@
     "name": null,
     "port": null,
     "host": null,
-    "secret_key": {{ requiredEnv "FILESTASH_CONFIG_SECRET_KEY" | toJson }},
+    "secret_key": {{ requiredEnv "FILESTASH_CONFIG_SECRET_KEY" | quote }},
     "force_ssl": null,
     "editor": null,
     "fork_button": null,
@@ -81,10 +81,7 @@
   "connections": [
     {
       "label": "S3",
-      "type": "s3",
-      "advanced": true,
-      "path": {{ requiredEnv "FILESTASH_S3_BUCKET_NAME" | toJson }},
-      "endpoint": {{ requiredEnv "FILESTASH_S3_ENDPOINT" | toJson }}
+      "type": "s3"
     }
   ]
 }

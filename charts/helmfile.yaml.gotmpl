@@ -305,6 +305,8 @@ releases:
     values:
       - ./adminer/values.common.yaml.gotmpl
 
+{{- if (.Values | get "filestash.enabled" false) }}
+  # only deployed on-premise: it browses the self-hosted storage buckets
   - name: filestash
     namespace: filestash
     chart: oci://ghcr.io/bjw-s-labs/helm/app-template
@@ -325,6 +327,7 @@ releases:
         args: ["delete", "-f", "./filestash/namespace.yaml"]
     values:
       - ./filestash/values.common.yaml.gotmpl
+{{- end }}
 
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}
   - name: aws-ebs-csi-driver
