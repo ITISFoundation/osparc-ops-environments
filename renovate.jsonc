@@ -10,7 +10,7 @@
     {
       "customType": "regex", // exception. avoid using custom regex unless absolutely necessary
       "description": "Manage images in app-template based helm charts",
-      "managerFilePatterns": ["/^charts/(adminer|filestash)/values\\.common\\.yaml\\.gotmpl$/"],
+      "managerFilePatterns": ["/^charts/(adminer|s3manager)/values\\.common\\.yaml\\.gotmpl$/"],
       "matchStrings": [
         "repository: (?<depName>\\S+)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
       ],

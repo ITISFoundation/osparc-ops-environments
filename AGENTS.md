@@ -1,0 +1,20 @@
+# Repository instructions
+
+## Security
+
+- Secrets never reach output: a credential that hits a console, log or diff
+  once is stored in every log system downstream of it, so keep values in
+  their designated store and let the ecosystem's mechanisms do the masking
+  (`helm secrets`/sops, `no_log`, pydantic `SecretStr`, CI mask variables)
+  instead of eyeballing redaction — render manifests reference secret names,
+  not values.
+  ```yaml
+  - name: create db user
+    ansible.builtin.user:
+      password: "{{ db_pass }}"
+    no_log: true # the rendered value is masked in output
+  ```
+  ```python
+  class Settings(BaseSettings):
+      db_password: SecretStr # never surfaced by repr or exception messages
+  ```
