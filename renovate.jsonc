@@ -9,10 +9,10 @@
   "customManagers": [
     {
       "customType": "regex", // exception. avoid using custom regex unless absolutely necessary
-      "description": "Manage adminer image in helm chart",
-      "managerFilePatterns": ["/^charts/adminer/values\\.common\\.yaml\\.gotmpl$/"],
+      "description": "Manage images in app-template based helm charts",
+      "managerFilePatterns": ["/^charts/(adminer|s3manager)/values\\.common\\.yaml\\.gotmpl$/"],
       "matchStrings": [
-        "repository: (?<depName>adminer)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
+        "repository: (?<depName>\\S+)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
     }

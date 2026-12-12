@@ -305,6 +305,30 @@ releases:
     values:
       - ./adminer/values.common.yaml.gotmpl
 
+{{- if (.Values | get "s3manager.enabled" false) }}
+  # only deployed on-premise: it browses the self-hosted storage buckets
+  - name: s3manager
+    namespace: s3manager
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 5.3.0
+    createNamespace: false
+    needs:
+      - {{ .Values.sharedOps.traefik.namespace }}/traefik
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./s3manager/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./s3manager/namespace.yaml"]
+    values:
+      - ./s3manager/values.common.yaml.gotmpl
+{{- end }}
+
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}
   - name: aws-ebs-csi-driver
     namespace: aws-ebs-csi-driver

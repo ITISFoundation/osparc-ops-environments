@@ -1,0 +1,165 @@
+# https://hub.docker.com/r/cloudlena/s3manager/tags
+
+{{- $port := 8080 }}
+{{- $pathPrefix := "/s3manager" }}
+{{- $stripPrefix := printf "%s-strip-prefix" .Release.Name }}
+
+controllers:
+  s3manager:
+    replicas: 1
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        # cloudlena/s3manager is Alpine-based and its USER is the non-numeric name
+        # "s3manager" (uid 100/gid 101) — kubelet cannot verify non-root from a
+        # name, so the uid must be pinned. On an image version bump, re-check
+        # the uid in the image's /etc/passwd.
+        runAsUser: 100
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      nodeSelector:
+        node-role.kubernetes.io/ops: ""
+    containers:
+      s3manager:
+        image:
+          # explicit docker.io prefix: trivy config scans match the registry literally as
+          # written in the image ref, so the implicit form trips KSV-0125
+          repository: docker.io/cloudlena/s3manager
+          tag: "v0.13.0"
+          digest: "sha256:30d9900ccf305895f3ae7d954bc64e4d7b7e287fe4ba5a04c8b546e12dff3ff9"
+        # S3 credentials live in the s3-credentials secret (repo-wide pattern:
+        # grafana's existingSecret); the Deployment and helm release values stay free of
+        # them because the secret's keys are the app's env names verbatim
+        envFrom:
+          - secretRef:
+              name: {{ .Release.Name }}-s3-credentials
+        env:
+          PORT: {{ $port | quote }}
+          # filters the visible bucket list to the deployment's own bucket
+          BUCKET_NAME: {{ requiredEnv "S3MANAGER_S3_BUCKET_NAME" | quote }}
+          # the app is proxy-stripped (sees "/"), ROOT_URL makes its generated links
+          # carry the prefix back
+          ROOT_URL: {{ trimPrefix "/" $pathPrefix | quote }}
+        # the Go binary never writes to disk (verified against the pinned tag's sources),
+        # so no emptyDir volumes are needed
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: "1"
+            memory: 256Mi
+        probes:
+          # the chart renders no probes by default, so readiness/liveness are set explicitly;
+          # /static/ is the app's only dependency-free 2xx route: / 308-redirects to the
+          # prefixed URL, kubelet probes follow redirects (>=1.29) and bypass the
+          # ingress that would strip it, so the redirect target 404s at the app
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /static/
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /static/
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 5
+service:
+  s3manager:
+    ports:
+      http:
+        port: {{ $port }}
+        targetPort: {{ $port }}
+ingress:
+  s3manager:
+    annotations:
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      # everyone who can reach the UI can use its S3 credentials, so authentication
+      # sits in front of every route (upstream README's deployment guidance);
+      # no trailing-slash middleware: the app itself 308-redirects / to its
+      # canonical <prefix>/<instance>/buckets URL
+      traefik.ingress.kubernetes.io/router.middlewares: >-
+        {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }},
+        {{ .Release.Namespace }}_{{ $stripPrefix }}@kubernetescrd
+    hosts:
+      - host: {{ requiredEnv "K8S_MONITORING_FQDN" | quote }}
+        paths:
+          - path: {{ $pathPrefix }}
+            pathType: Prefix
+rawResources:
+  s3-credentials:
+    forceRename: {{ .Release.Name }}-s3-credentials
+    manifest:
+      apiVersion: v1
+      kind: Secret
+      metadata: {}
+      # keys are the app's unnumbered single-instance env names (renders one account
+      # named "Default"), consumed wholesale via the container's envFrom
+      stringData:
+        ENDPOINT: {{ requiredEnv "S3MANAGER_S3_ENDPOINT" | quote }}
+        ACCESS_KEY_ID: {{ requiredEnv "S3MANAGER_S3_ACCESS_KEY" | quote }}
+        SECRET_ACCESS_KEY: {{ requiredEnv "S3MANAGER_S3_SECRET_KEY" | quote }}
+  strip-prefix:
+    manifest:
+      apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata: {}
+      spec:
+        stripPrefix:
+          prefixes:
+            - {{ $pathPrefix }}
+  network-policy:
+    forceRename: {{ .Release.Name }}
+    manifest:
+      apiVersion: projectcalico.org/v3
+      kind: NetworkPolicy
+      metadata: {}
+      spec:
+        selector: >-
+          app.kubernetes.io/name == "{{ .Release.Name }}"
+          && app.kubernetes.io/instance == "{{ .Release.Name }}"
+        types:
+          - Ingress
+          - Egress
+        ingress:
+          # TCP: Traefik -> s3manager UI
+          - action: Allow
+            protocol: TCP
+            source:
+              # traefik runs with hostNetwork; scope by private CIDRs, same
+              # approach as other charts in this repo.
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+            destination:
+              ports:
+                - {{ $port }}
+        egress:
+          # TCP: s3manager -> S3. S3 endpoints may live outside the cluster
+          # networks (e.g. cloud S3). DNS egress is globally excepted by the cluster.
+          - action: Allow
+            protocol: TCP
+            destination:
+              nets:
+                - 0.0.0.0/0
+              ports:
+                - 443
