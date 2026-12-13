@@ -10,3 +10,5 @@
 - Every critical workload (e.g. Database) must be highly available, restartable without downtine, have alerts and grafana dashboards
 
 - Every workload must have probes (e.g. startup, liveness, readiness)
+
+- Every OPS workload exposed (e.g. metrics or logs UI) must have secure connection (TLS), password authentication, ip whitelist
