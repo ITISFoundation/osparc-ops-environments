@@ -5,6 +5,12 @@
 middlewares:
   ipAllowList:
     name: {{ $ipAllowListMiddlewareName }}
+  ipWhitelist:
+    name: {{ .Values.sharedOps.traefik.ipWhitelistMiddlewareName }}
+    sourceRange:
+      {{- range (splitList "," (requiredEnv "TRAEFIK_IPWHITELIST_SOURCERANGE")) }}
+      - {{ . | trim | quote }}
+      {{- end }}
   basicAuth:
     name: {{ .Values.sharedOps.traefik.basicAuthMiddlewareName }}
     username: {{ requiredEnv "SERVICES_USER" }}

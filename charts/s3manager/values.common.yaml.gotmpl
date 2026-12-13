@@ -41,8 +41,6 @@ controllers:
           # the app is proxy-stripped (sees "/"), ROOT_URL makes its generated links
           # carry the prefix back
           ROOT_URL: {{ trimPrefix "/" $pathPrefix | quote }}
-        # the Go binary never writes to disk (verified against the pinned tag's sources),
-        # so no emptyDir volumes are needed
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
@@ -81,6 +79,13 @@ controllers:
               periodSeconds: 10
               timeoutSeconds: 5
               failureThreshold: 5
+persistence:
+  tmp:
+    # uploads may go to /tmp. It needs to be writable
+    type: emptyDir
+    sizeLimit: 1Gi
+    globalMounts:
+      - path: /tmp
 service:
   s3manager:
     ports:
@@ -97,6 +102,7 @@ ingress:
       # no trailing-slash middleware: the app itself 308-redirects / to its
       # canonical <prefix>/<instance>/buckets URL
       traefik.ingress.kubernetes.io/router.middlewares: >-
+        {{ .Values.sharedOps.traefik.ipWhitelistMiddlewareRef }},
         {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }},
         {{ .Release.Namespace }}_{{ $stripPrefix }}@kubernetescrd
     hosts:
