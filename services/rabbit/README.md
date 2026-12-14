@@ -44,6 +44,9 @@ official documentation mentioning restart scenarios
 all (3) cluster nodes go down simultaneosuly, cluster is broken:
 * https://groups.google.com/g/rabbitmq-users/c/owvanX2iSqA
 
+network partitions:
+* make sure network between nodes is repaired and restart them (e.g. via Portainer)
+
 ## Autoscaling
 
 Not supported at the moment.
