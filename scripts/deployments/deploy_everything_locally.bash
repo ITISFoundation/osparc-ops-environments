@@ -197,14 +197,6 @@ if [ "$start_opsstack" -eq 0 ]; then
     call_make "." up
     popd
 
-
-    # -------------------------------- Filestash: S3 Tools --------------------------------
-    log_info "starting filestash..."
-    service_dir="${repo_basedir}"/services/filestash
-    pushd "${service_dir}"
-    call_make "." up
-    popd
-
     # -------------------------------- APPMOTION GATEWAY -------------------------------
     log_info "starting appmotion-gateway..."
     pushd "${repo_basedir}"/services/appmotion_gateway

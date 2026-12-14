@@ -78,6 +78,7 @@ ingress:
       traefik.ingress.kubernetes.io/router.tls: "true"
       traefik.ingress.kubernetes.io/router.entrypoints: websecure
       traefik.ingress.kubernetes.io/router.middlewares: >-
+        {{ .Values.sharedOps.traefik.ipWhitelistMiddlewareRef }},
         {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }},
         {{ .Release.Namespace }}_{{ $addTrailingSlash }}@kubernetescrd,
         {{ .Release.Namespace }}_{{ $stripPrefix }}@kubernetescrd
