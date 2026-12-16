@@ -23,6 +23,7 @@ Input: $ARGUMENTS
 5. **Required changes** — per inspected file (`Chart.yaml`, `values*.yaml.gotmpl`, `templates/`, `files/`), list applicable step 3/4 items. Also update other references to the old version (e.g. pinned doc links).
 6. **Edit** — apply the bump and step 5 edits, or state `no compatibility changes needed`.
 7. **Validate** — set `.config.location` to `charts/.ci-deployment/repo.config`. In `charts/` run `make helmfile-lint RELEASE=<release>`, then `make helmfile-template RELEASE=<release>`. On failure fix and retry (max 3), then STOP and report.
+8. **Merge verdict** — decide from the evidence, not from the version jump alone. `may merge` only when every gate holds: security check clean (step 2), validation passed (step 7), and every breaking change from steps 3/4 that affects this workspace is resolved in step 5/6 or shown not to apply. Any failed gate, or an unresolved blocking change, is `do not merge` (or `merge with follow-up` when a non-blocking item needs a separate change).
 
 ## Report
 
@@ -35,3 +36,4 @@ Each section is a heading with one finding per bullet:
 - `### Files changed` — file and change made
 - `### Validation` — command, pass/fail, attempts
 - `### Unavailable checks` — or `none`
+- `### Merge verdict` — LAST section: `may merge` or `do not merge` (or `merge with follow-up`), each gate from step 8 as one bullet: security, validation, breaking changes.
