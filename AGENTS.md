@@ -18,3 +18,8 @@
   class Settings(BaseSettings):
       db_password: SecretStr # never surfaced by repr or exception messages
   ```
+
+
+## Dependencies
+
+which dependency (pip package, CLI tool, etc) must have a version which shall be managed my renovate
