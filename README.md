@@ -13,10 +13,6 @@
 - `make help`
 - For example: `make up-aws`
 
-## Development tools (k8s toolchain)
-
-See [charts/README.md](charts/README.md#installing-requirements).
-
 ## Make sure to install `pre-commit`!
 ```
 pip install pre-commit

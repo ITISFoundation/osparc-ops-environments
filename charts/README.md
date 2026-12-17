@@ -2,16 +2,7 @@
 
 ## Installing requirements
 
-The local dev toolchain mirrors the versions on the real clusters and is pinned in
-[`mise.local.toml`](mise.local.toml) — it is kept in sync **manually** after a cluster
-upgrade (renovate does not bump it). Install [mise](https://mise.jdx.dev/installing-mise.html), then from this directory:
-
-```bash
-make -f local-k8s.Makefile install-k8s-tools
-```
-
-Within `charts/`, mise puts these tools on the `PATH` automatically, so the `make`
-targets here and direct `helmfile`/`trivy`/`kind`/`kubectl` use work without further setup.
+They are installed automatically on cluster start
 
 ## Running k8s cluster locally
 
