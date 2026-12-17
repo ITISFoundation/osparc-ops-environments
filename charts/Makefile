@@ -64,8 +64,8 @@ $(TRIVY_TEMPLATES_DIR):
 #
 
 .PHONY: install-tools
-install-tools: ## Installs k8s toolchain
-	@mise trust --quiet && mise install
+install-tools: ## Installs k8s dev toolchain (mirror of the cluster versions, see mise.dev.toml)
+	@MISE_ENV=dev mise trust --quiet mise.dev.toml && MISE_ENV=dev mise install
 
 .PHONY: helmfile-apply
 helmfile-apply: .helmfile-apply ## Deploy apps (if there are changes)

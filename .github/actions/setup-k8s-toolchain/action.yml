@@ -1,5 +1,5 @@
 name: Setup k8s toolchain
-description: Configure .config.location for CI and install k8s tools pinned in charts/mise.toml
+description: Configure .config.location for CI and install k8s tools pinned in charts/mise.dev.toml
 
 runs:
   using: composite
@@ -18,7 +18,7 @@ runs:
         path: |
           ~/.local/share/mise/installs
           ~/.local/share/helm/plugins
-        key: k8s-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('charts/mise.toml') }}
+        key: k8s-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('charts/mise.dev.toml') }}
 
     - name: mise
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
@@ -34,4 +34,6 @@ runs:
     - name: Export tool paths
       shell: bash
       working-directory: charts
+      env:
+        MISE_ENV: dev
       run: mise env --paths >> "${GITHUB_PATH}"

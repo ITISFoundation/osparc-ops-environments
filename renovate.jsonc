@@ -5,7 +5,7 @@
   "labels": ["renovate"],
   "minimumReleaseAge": "60 days",
   "dependencyDashboard": true,
-  "enabledManagers": ["helmv3", "helmfile", "github-actions", "mise", "custom.regex"],
+  "enabledManagers": ["helmv3", "helmfile", "github-actions", "custom.regex"],
   "customManagers": [
     {
       "customType": "regex", // exception. avoid using custom regex unless absolutely necessary
@@ -22,13 +22,6 @@
       "description": "docker:pinDigests excludes helmv3 but not helmfile; OCI chart versions cannot carry a digest",
       "matchManagers": ["helmfile"],
       "pinDigests": false
-    },
-    {
-      "description": "helmfile 1.1.6 predates helm 4; raise helm past 3.x only together with a helmfile version that supports it",
-      "matchManagers": ["mise"],
-      "matchDepTypes": ["tools"],
-      "matchDepNames": ["helm"],
-      "allowedVersions": "<4"
     }
   ]
 }

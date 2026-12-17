@@ -1,0 +1,7 @@
+# Tools for local dev
+[tools]
+helm = "3.22.1"
+helmfile = { version = "1.1.6", depends = ["helm"], postinstall = "helmfile init --force" }
+kind = "0.33.0"
+kubectl = "1.37"
+trivy = "0.76.0"
