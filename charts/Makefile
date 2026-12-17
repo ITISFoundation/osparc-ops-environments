@@ -2,7 +2,6 @@
 REPO_BASE_DIR := $(shell git rev-parse --show-toplevel)
 
 include ${REPO_BASE_DIR}/scripts/common.Makefile
-include ${REPO_BASE_DIR}/charts/.tools.Makefile
 
 #
 # Vars
@@ -36,8 +35,7 @@ TRIVY_TEMPLATES_DIR ?= /tmp/rendered-helm-templates
 #
 
 .PHONY: .helmfile-%
-.helmfile-%: .verify-helmfile-installation \
-			 helmfile.yaml.gotmpl \
+.helmfile-%: helmfile.yaml.gotmpl \
 			 helmfile_environment.deployment.yaml \
 			 helmfile_environment.shared_ops.yaml
 	set -a; source $(REPO_CONFIG_LOCATION); set +a; \
@@ -88,7 +86,7 @@ helmfile-destroy: ## Delete a particular helmfile release
 helmfile-list: .helmfile-list ## List all releases managed by helmfile
 
 .PHONY: trivy-scan
-trivy-scan: $(TRIVY_TEMPLATES_DIR) .verify-trivy-installation
+trivy-scan: $(TRIVY_TEMPLATES_DIR)
 trivy-scan: ## Scan rendered helm templates for vulnerabilities
 	# Scan templates with trivy
 	@trivy config \

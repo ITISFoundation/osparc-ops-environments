@@ -13,6 +13,18 @@
 - `make help`
 - For example: `make up-aws`
 
+## Development tools (k8s toolchain)
+
+`helm`, `helmfile`, `kind`, `kubectl` and `trivy` are pinned in [`mise.toml`](mise.toml).
+Install [mise](https://mise.jdx.dev/installing-mise.html), then:
+
+```
+make install-tools
+```
+
+Within this repository, mise puts these tools on the `PATH` automatically, so `helmfile`,
+`trivy`, `kind` and `kubectl` work directly (also for the `make` targets in `charts/`).
+
 ## Make sure to install `pre-commit`!
 ```
 pip install pre-commit
