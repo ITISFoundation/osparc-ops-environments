@@ -1,4 +1,5 @@
-# Tools for local dev
+# Tools for local dev environment. On real clusters
+# tools are installed different
 [tools]
 helm = "3.22.1"
 helmfile = { version = "1.1.6", depends = ["helm"], postinstall = "helmfile init --force" }

@@ -2,17 +2,16 @@
 
 ## Installing requirements
 
-The dev toolchain mirrors the versions on the real clusters and is pinned in
-[`mise.dev.toml`](mise.dev.toml) — it is kept in sync **manually** after a cluster
+The local dev toolchain mirrors the versions on the real clusters and is pinned in
+[`mise.local.toml`](mise.local.toml) — it is kept in sync **manually** after a cluster
 upgrade (renovate does not bump it). Install [mise](https://mise.jdx.dev/installing-mise.html), then from this directory:
 
 ```bash
 make install-dev-tools
 ```
 
-To use the tools directly (`helmfile`, `trivy`, `kind`, `kubectl` in your shell), mise must load the
-dev environment: export `MISE_ENV=dev` within this repo (e.g. via [direnv](https://direnv.net/)),
-and mise puts them on the `PATH` automatically within `charts/`.
+Within `charts/`, mise puts these tools on the `PATH` automatically, so the `make`
+targets here and direct `helmfile`/`trivy`/`kind`/`kubectl` use work without further setup.
 
 ## Running k8s cluster locally
 
