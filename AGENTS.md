@@ -22,4 +22,4 @@
 
 ## Dependencies
 
-which dependency (pip package, CLI tool, etc) must have a version which shall be managed my renovate
+Every dependency (pip package, CLI tool, etc) must have a version which shall be managed my renovate.
