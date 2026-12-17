@@ -58,7 +58,8 @@ $(TRIVY_TEMPLATES_DIR):
 	# generate helm templates for trivy scanning
 	@rm -rf $(TRIVY_TEMPLATES_DIR)
 	@$(MAKE) --no-print-directory helmfile-template \
-		HELMFILE_EXTRA_ARGS="--output-dir $(TRIVY_TEMPLATES_DIR) --output-dir-template={{.OutputDir}}"
+		HELMFILE_EXTRA_ARGS="--output-dir $(TRIVY_TEMPLATES_DIR) \
+							 --output-dir-template={{.OutputDir}}/{{.Release.Name}}"
 
 #
 # Public / Exposed targets

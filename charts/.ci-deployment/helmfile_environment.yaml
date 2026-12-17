@@ -6,6 +6,9 @@ aws_ebs_csi_driver:
 topolvm:
   enabled: true
 
+s3manager:
+  enabled: true
+
 grafana:
   extra_values_files:
     - ./grafana/values.aws.yaml.gotmpl

@@ -10,7 +10,7 @@
 HELMFILE_EXPECTED_VERSION := 1.1.6
 
 # NOTE: keep in sync with version used in github workflows (actions)
-TRIVY_EXPECTED_VERSION := 0.74.0
+TRIVY_EXPECTED_VERSION := 0.76.0
 
 #
 # Helpers
@@ -42,7 +42,6 @@ endef
 .PHONY: .verify-trivy-installation
 .verify-trivy-installation: guard-TRIVY_EXPECTED_VERSION
 	$(call verify_tool_installation,trivy,$(TRIVY_EXPECTED_VERSION))
-
 
 #
 # Installing tools

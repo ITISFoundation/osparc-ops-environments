@@ -1,10 +1,16 @@
-# https://github.com/traefik/traefik-helm-chart/blob/v41.6.0/traefik/values.yaml
+# https://github.com/traefik/traefik-helm-chart/blob/v42.0.0/traefik/values.yaml
 {{- $certSecretName := printf "%s-tls" (requiredEnv "MACHINE_FQDN" | replace "." "-") }}
 {{- $ipAllowListMiddlewareName := "internal-ipallowlist" }}
 
 middlewares:
   ipAllowList:
     name: {{ $ipAllowListMiddlewareName }}
+  ipWhitelist:
+    name: {{ .Values.sharedOps.traefik.ipWhitelistMiddlewareName }}
+    sourceRange:
+      {{- range (splitList "," (requiredEnv "TRAEFIK_IPWHITELIST_SOURCERANGE")) }}
+      - {{ . | trim | quote }}
+      {{- end }}
   basicAuth:
     name: {{ .Values.sharedOps.traefik.basicAuthMiddlewareName }}
     username: {{ requiredEnv "SERVICES_USER" }}

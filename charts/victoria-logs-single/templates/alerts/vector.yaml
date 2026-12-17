@@ -37,8 +37,8 @@ spec:
 
         - alert: VectorBufferNearlyFull
           expr: |
-            sum by (component_id, component_type) (vector_buffer_byte_size)
-            / sum by (component_id, component_type) (vector_buffer_max_byte_size)
+            sum by (component_id, component_type) (vector_buffer_size_bytes)
+            / sum by (component_id, component_type) (vector_buffer_max_size_bytes)
             > 0.8
           for: 15m
           labels:

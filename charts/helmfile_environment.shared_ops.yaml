@@ -20,3 +20,5 @@ sharedOps:
     namespace: traefik
     basicAuthMiddlewareName: basic-auth
     basicAuthMiddlewareRef: traefik_basic-auth@kubernetescrd
+    ipWhitelistMiddlewareName: ops-whitelist-ips
+    ipWhitelistMiddlewareRef: traefik_ops-whitelist-ips@kubernetescrd
