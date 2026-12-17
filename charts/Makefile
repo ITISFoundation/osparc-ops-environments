@@ -63,6 +63,10 @@ $(TRIVY_TEMPLATES_DIR):
 # Public / Exposed targets
 #
 
+.PHONY: install-tools
+install-tools: ## Installs k8s toolchain
+	@mise trust --quiet && mise install
+
 .PHONY: helmfile-apply
 helmfile-apply: .helmfile-apply ## Deploy apps (if there are changes)
 

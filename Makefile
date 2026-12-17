@@ -11,10 +11,6 @@ include $(REPO_CONFIG_LOCATION)
 SERVICES = $(sort $(dir $(wildcard services/*/.)))
 # TARGETS --------------------------------------------------
 
-.PHONY: install-tools
-install-tools: ## Installs k8s toolchain pinned in mise.toml
-	@mise trust --quiet && mise install
-
 certificates/domain.crt: certificates/domain.key
 
 certificates/domain.key:
