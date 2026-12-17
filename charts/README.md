@@ -7,7 +7,7 @@ The local dev toolchain mirrors the versions on the real clusters and is pinned 
 upgrade (renovate does not bump it). Install [mise](https://mise.jdx.dev/installing-mise.html), then from this directory:
 
 ```bash
-make install-dev-tools
+make -f local-k8s.Makefile install-k8s-tools
 ```
 
 Within `charts/`, mise puts these tools on the `PATH` automatically, so the `make`

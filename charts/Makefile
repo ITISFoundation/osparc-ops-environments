@@ -63,10 +63,6 @@ $(TRIVY_TEMPLATES_DIR):
 # Public / Exposed targets
 #
 
-.PHONY: install-dev-tools
-install-dev-tools: ## Installs k8s dev toolchain (mirror of the cluster versions, see mise.local.toml)
-	@mise trust --quiet mise.local.toml && mise install
-
 .PHONY: helmfile-apply
 helmfile-apply: .helmfile-apply ## Deploy apps (if there are changes)
 

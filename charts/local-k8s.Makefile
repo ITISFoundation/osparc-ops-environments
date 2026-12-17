@@ -30,6 +30,10 @@ configure-local-hosts: $(REPO_CONFIG_LOCATION) ## Adds local hosts entries for t
 # Targets
 #
 
+.PHONY: install-k8s-tools
+install-k8s-tools: ## Installs k8s tools for local environments (mirror of the cluster versions, see mise.local.toml)
+	@mise trust --quiet mise.local.toml && mise install
+
 create-k8s-cluster: ## Creates a local Kubernetes cluster
 	@$(REPO_BASE_DIR)/scripts/create_local_k8s_cluster.bash $(K8S_CLUSTER_NAME)
 	@$(MAKE) --no-print-directory --file $(THIS_MAKEFILE) configure-local-hosts
