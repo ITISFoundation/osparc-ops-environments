@@ -19,8 +19,8 @@ services:
         published: 443
         mode: host
       {% if OPS_TRAEFIK_EXPOSE_POSTGRES|lower == "true" %}
-      - target: 5432
-        published: 5432
+      - target: ${POSTGRES_PORT}
+        published: ${POSTGRES_PORT}
         mode: host
       {% endif %}
       {% if OPS_TRAEFIK_EXPOSE_RABBITMQ|lower == "true" %}
@@ -29,8 +29,8 @@ services:
         mode: host
       {% endif %}
       {% if OPS_TRAEFIK_EXPOSE_REDIS|lower == "true" %}
-      - target: 6379
-        published: 6379
+      - target: ${REDIS_PORT}
+        published: ${REDIS_PORT}
         mode: host
       {% endif %}
       {% if OPS_TRAEFIK_EXPOSE_SMTP|lower == "true" %}
