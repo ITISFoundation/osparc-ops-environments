@@ -15,6 +15,10 @@ spec:
   duration: 2160h # 90 days
   renewBefore: 720h # 30 days
   secretName: {{ .Values.certificate.secretName }}
+  privateKey:
+    # same key floor as the CA, see charts/cert-manager/README.md
+    algorithm: RSA
+    size: 4096
   dnsNames:
 {{- range .Values.certificate.dnsNames }}
     - {{ . | quote }}
