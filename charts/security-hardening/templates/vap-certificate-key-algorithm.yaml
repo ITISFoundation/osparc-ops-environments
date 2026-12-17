@@ -1,0 +1,52 @@
+# Keys that a stronger attacker (quantum or machine-assisted cryptanalysis) breaks first
+# are 256-bit elliptic curves, so certificates are required to use RSA or a >= 384-bit curve.
+# RSA below 3072 stays accepted: cert-manager and third-party charts default to RSA 2048 and
+# it is not the weak class. Post-quantum key types are not offerable yet (cert-manager has no
+# such algorithm), so this policy only sets the floor.
+#
+# To skip enforcement for a specific certificate, add the following label to its metadata:
+#   metadata:
+#     labels:
+#       skip-certificate-key-vap: "true"
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-approved-certificate-key-algorithm
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["cert-manager.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["certificates"]
+  variables:
+    - name: key_algorithm
+      expression: >-
+        has(object.spec.privateKey) && has(object.spec.privateKey.algorithm)
+        ? object.spec.privateKey.algorithm : "RSA"
+    - name: key_size
+      expression: >-
+        has(object.spec.privateKey) && has(object.spec.privateKey.size)
+        ? object.spec.privateKey.size : 0
+    - name: skip
+      expression: >-
+        has(object.metadata.labels) &&
+        'skip-certificate-key-vap' in object.metadata.labels &&
+        object.metadata.labels['skip-certificate-key-vap'] != 'false'
+  validations:
+    - expression: >-
+        variables.skip ||
+        variables.key_algorithm == "RSA" ||
+        (variables.key_algorithm == "ECDSA" && variables.key_size >= 384)
+      message: >-
+        Certificate private keys must not use 256-bit ECC: use RSA (>= 3072)
+        or ECDSA with size 384 or 521.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-approved-certificate-key-algorithm-binding
+spec:
+  policyName: require-approved-certificate-key-algorithm
+  validationActions: ["Deny"]
