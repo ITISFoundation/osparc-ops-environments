@@ -7,7 +7,7 @@ The dev toolchain mirrors the versions on the real clusters and is pinned in
 upgrade (renovate does not bump it). Install [mise](https://mise.jdx.dev/installing-mise.html), then from this directory:
 
 ```bash
-make install-tools
+make install-dev-tools
 ```
 
 To use the tools directly (`helmfile`, `trivy`, `kind`, `kubectl` in your shell), mise must load the

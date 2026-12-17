@@ -29,7 +29,7 @@ runs:
 
     - name: Install tools
       shell: bash
-      run: make --directory ./charts install-tools
+      run: make --directory ./charts install-dev-tools
 
     - name: Export tool paths
       shell: bash

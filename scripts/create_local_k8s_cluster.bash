@@ -9,12 +9,12 @@ KIND_CONFIG_FILE="$THIS_SCRIPT_DIR/kind_config.yaml"
 KIND_CLUSTER_NAME="${KIND_CLUSTER_NAME:-osparc-cluster}"
 
 if ! command -v kind &> /dev/null; then
-    echo "Error: kind is not installed. Run 'make install-tools' in charts/ (requires mise)."
+    echo "Error: kind is not installed. Run 'make install-dev-tools' in charts/ (requires mise)."
     exit 1
 fi
 
 if ! command -v kubectl &> /dev/null; then
-    echo "Error: kubectl is not installed. Run 'make install-tools' in charts/ (requires mise)."
+    echo "Error: kubectl is not installed. Run 'make install-dev-tools' in charts/ (requires mise)."
     exit 1
 fi
 
