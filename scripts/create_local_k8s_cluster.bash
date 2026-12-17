@@ -8,6 +8,11 @@ THIS_SCRIPT_DIR=$(dirname "$0")
 KIND_CONFIG_FILE="$THIS_SCRIPT_DIR/kind_config.yaml"
 KIND_CLUSTER_NAME="${KIND_CLUSTER_NAME:-osparc-cluster}"
 
+if kind get clusters | grep -q "^$KIND_CLUSTER_NAME$"; then
+    echo "A cluster '$KIND_CLUSTER_NAME' is already up."
+    exit 0
+fi
+
 #
 # create a k8s cluster
 #
