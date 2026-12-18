@@ -1,12 +1,18 @@
 name: Setup k8s toolchain
-description: Configure .config.location for CI and install k8s tools pinned in charts/mise.local.toml
+description: Point .config.location at a deployment and install the k8s tools pinned in charts/mise.local.toml
+
+inputs:
+  deployment:
+    description: Name of the directory under charts/.deployments whose repo.config the job acts on
+    required: false
+    default: ci
 
 runs:
   using: composite
   steps:
     - name: Configure config location
       shell: bash
-      run: echo $(realpath charts/.deployments/ci/repo.config) > .config.location
+      run: echo $(realpath "charts/.deployments/${{ inputs.deployment }}/repo.config") > .config.location
 
     - name: Set helm plugins dir
       shell: bash
