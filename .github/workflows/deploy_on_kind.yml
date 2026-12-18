@@ -2,6 +2,15 @@ name: Deploy charts on kind
 
 on:
   pull_request:
+    paths:
+      - "charts/**"
+      - "scripts/common.Makefile"
+      - "scripts/create_local_k8s_cluster.bash"
+      - "scripts/kind_config.yaml"
+      - "scripts/local_k8s_cluster_network_policies.yaml"
+      - ".github/actions/setup-k8s-toolchain/**"
+      - ".github/workflows/deploy_on_kind.yml"
+  # merge_group has no paths filter, and the queue needs the check reported anyway
   merge_group: # necessary when adding a PR to a merge queue
     branches:
       - "main"
@@ -27,11 +36,6 @@ jobs:
         uses: ./.github/actions/setup-k8s-toolchain
         with:
           deployment: local
-
-      # the cluster mounts the host journal read-only, and a runner boots journald
-      # with volatile storage only, so the mounted path does not exist yet
-      - name: Provide the journal directory
-        run: sudo mkdir -p /var/log/journal
 
       - name: Create the cluster
         run: make --directory ./charts -f local-k8s.Makefile create-k8s-cluster
