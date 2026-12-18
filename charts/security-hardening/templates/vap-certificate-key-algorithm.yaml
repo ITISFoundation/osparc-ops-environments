@@ -1,8 +1,11 @@
-# Keys that a stronger attacker (quantum or machine-assisted cryptanalysis) breaks first
-# are 256-bit elliptic curves, so certificates are required to use RSA or a >= 384-bit curve.
-# RSA below 3072 stays accepted: cert-manager and third-party charts default to RSA 2048 and
-# it is not the weak class. Post-quantum key types are not offerable yet (cert-manager has no
-# such algorithm), so this policy only sets the floor.
+# Sets a floor for certificate keys: RSA >= 2048 or ECDSA >= 384. 256-bit curves
+# (P-256, Ed25519) are retired, see charts/cert-manager/README.md for the rationale.
+# RSA 2048 stays accepted: cert-manager and third-party charts default to it (unset size).
+# This is an interim floor, not post-quantum protection: cert-manager offers no
+# post-quantum signature algorithm yet.
+#
+# Not covered: CertificateRequest objects created directly (e.g. csi-driver, istio-csr)
+# bypass this policy, since only Certificate resources are matched.
 #
 # To skip enforcement for a specific certificate, add the following label to its metadata:
 #   metadata:
@@ -37,11 +40,12 @@ spec:
   validations:
     - expression: >-
         variables.skip ||
-        variables.key_algorithm == "RSA" ||
+        (variables.key_algorithm == "RSA" &&
+          (variables.key_size == 0 || variables.key_size >= 2048)) ||
         (variables.key_algorithm == "ECDSA" && variables.key_size >= 384)
       message: >-
-        Certificate private keys must not use 256-bit ECC: use RSA (>= 3072)
-        or ECDSA with size 384 or 521.
+        Certificate private keys must use RSA (size unset or >= 2048)
+        or ECDSA with size 384 or 521. 256-bit ECC (P-256, Ed25519) is not allowed.
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding

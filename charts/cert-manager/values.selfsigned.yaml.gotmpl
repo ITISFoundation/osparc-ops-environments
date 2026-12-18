@@ -27,8 +27,6 @@ cert-manager:
         organizations:
           - Z43
       secretName: local-ca-secret
-      # keys below ~3072-bit RSA / ~384-bit ECC are the first to fall to a stronger
-      # attacker. See charts/cert-manager/README.md before changing.
       privateKey:
         algorithm: RSA
         size: 4096

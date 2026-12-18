@@ -16,9 +16,9 @@ spec:
   renewBefore: 720h # 30 days
   secretName: {{ .Values.certificate.secretName }}
   privateKey:
-    # same key floor as the CA, see charts/cert-manager/README.md
-    algorithm: RSA
-    size: 4096
+    # P-384: cheaper TLS handshakes than RSA 4096, see charts/cert-manager/README.md
+    algorithm: ECDSA
+    size: 384
   dnsNames:
 {{- range .Values.certificate.dnsNames }}
     - {{ . | quote }}
