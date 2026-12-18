@@ -1,0 +1,18 @@
+name: Configure config location
+description: Point .config.location at a deployment directory under charts/.deployments
+
+# The counterpart to setup-k8s-toolchain: tooling is deployment-agnostic,
+# which deployment a job acts on is a separate, deliberate choice. There is
+# no default, every caller states it explicitly.
+
+inputs:
+  deployment:
+    description: Name of the directory under charts/.deployments whose repo.config the job acts on
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Write .config.location
+      shell: bash
+      run: echo $(realpath "charts/.deployments/${{ inputs.deployment }}/repo.config") > .config.location

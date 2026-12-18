@@ -1,19 +1,12 @@
 name: Setup k8s toolchain
-description: Point .config.location at a deployment and install the k8s tools pinned in charts/mise.local.toml
+description: Install the k8s tools pinned in charts/mise.local.toml
 
-inputs:
-  deployment:
-    description: Name of the directory under charts/.deployments whose repo.config the job acts on
-    required: false
-    default: ci
+# Tool installation is deployment-agnostic: which deployment a job acts on is
+# decided by the caller, in its own step that writes .config.location.
 
 runs:
   using: composite
   steps:
-    - name: Configure config location
-      shell: bash
-      run: echo $(realpath "charts/.deployments/${{ inputs.deployment }}/repo.config") > .config.location
-
     - name: Set helm plugins dir
       shell: bash
       run: echo "HELM_PLUGINS=${HOME}/.local/share/helm/plugins" >> "${GITHUB_ENV}"
@@ -35,7 +28,14 @@ runs:
 
     - name: Install k8s tools
       shell: bash
-      run: make --directory ./charts -f local-k8s.Makefile install-k8s-tools
+      working-directory: charts
+      # same recipe as `make -f local-k8s.Makefile install-k8s-tools`, but
+      # called directly: that make target includes common.Makefile, which
+      # requires a valid .config.location - a dependency this action must not
+      # have. Versions stay pinned in charts/mise.local.toml.
+      run: |
+        mise trust --quiet mise.local.toml
+        mise install
 
     - name: Export tool paths
       shell: bash

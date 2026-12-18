@@ -9,7 +9,8 @@ on:
       - "scripts/kind_config.yaml"
       - "scripts/local_k8s_cluster_network_policies.yaml"
       - ".github/actions/setup-k8s-toolchain/**"
-      - ".github/workflows/deploy_on_kind.yml"
+      - ".github/actions/configure-config-location/**"
+      - ".github/workflows/deploy_k8s_cluster.yml"
   # merge_group has no paths filter, and the queue needs the check reported anyway
   merge_group: # necessary when adding a PR to a merge queue
     branches:
@@ -34,6 +35,9 @@ jobs:
 
       - name: Setup k8s toolchain
         uses: ./.github/actions/setup-k8s-toolchain
+
+      - name: Configure config location
+        uses: ./.github/actions/configure-config-location
         with:
           deployment: local
 
