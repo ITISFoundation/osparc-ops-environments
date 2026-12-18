@@ -1,4 +1,4 @@
-name: Deploy charts on kind
+name: Deploy charts on local k8s cluster
 
 on:
   pull_request:
