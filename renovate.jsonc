@@ -5,6 +5,7 @@
   "labels": ["renovate"],
   "minimumReleaseAge": "60 days",
   "dependencyDashboard": true,
+  "ignorePaths": ["**/mise.local.toml"], // cluster-mirrored local dev tool pins, synced by hand after cluster upgrades
   "enabledManagers": ["helmv3", "helmfile", "github-actions", "custom.regex"],
   "customManagers": [
     {

@@ -1,0 +1,37 @@
+name: Setup k8s toolchain
+description: Configure .config.location for CI and install k8s tools pinned in charts/mise.local.toml
+
+runs:
+  using: composite
+  steps:
+    - name: Configure config location
+      shell: bash
+      run: echo $(realpath charts/.ci-deployment/repo.config) > .config.location
+
+    - name: Set helm plugins dir
+      shell: bash
+      run: echo "HELM_PLUGINS=${HOME}/.local/share/helm/plugins" >> "${GITHUB_ENV}"
+
+    - name: Cache tools and helm plugins
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.local/share/mise/installs
+          ~/.local/share/helm/plugins
+        key: k8s-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('charts/mise.local.toml') }}
+
+    - name: mise
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      with:
+        install: false
+        cache: false
+        working_directory: charts
+
+    - name: Install k8s tools
+      shell: bash
+      run: make --directory ./charts -f local-k8s.Makefile install-k8s-tools
+
+    - name: Export tool paths
+      shell: bash
+      working-directory: charts
+      run: mise env --paths >> "${GITHUB_PATH}"
