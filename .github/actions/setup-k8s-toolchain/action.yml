@@ -6,7 +6,7 @@ runs:
   steps:
     - name: Configure config location
       shell: bash
-      run: echo $(realpath charts/.ci-deployment/repo.config) > .config.location
+      run: echo $(realpath charts/.deployments/ci/repo.config) > .config.location
 
     - name: Set helm plugins dir
       shell: bash

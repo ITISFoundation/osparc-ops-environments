@@ -6,7 +6,9 @@ They are installed automatically on cluster start
 
 ## Running k8s cluster locally
 
-Use `./local-k8s.Makefile` targets.
+1) Config `.config.location` to `charts/.deployments/local/repo.config`
+2) Create a cluster with `./local-k8s.Makefile` targets
+3) Deploy services with `helmfile-apply` target from `./charts/Makefile`
 
 ## FAQ
 
