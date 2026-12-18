@@ -1,5 +1,5 @@
 # Sets a floor for certificate keys: RSA >= 2048 or ECDSA >= 384. 256-bit curves
-# (P-256, Ed25519) are retired, see charts/cert-manager/README.md for the rationale.
+# (P-256, Ed25519) are retired: current guidance expects them to fall first.
 # RSA 2048 stays accepted: cert-manager and third-party charts default to it (unset size).
 # This is an interim floor, not post-quantum protection: cert-manager offers no
 # post-quantum signature algorithm yet.

@@ -16,7 +16,7 @@ spec:
   renewBefore: 720h # 30 days
   secretName: {{ .Values.certificate.secretName }}
   privateKey:
-    # P-384: cheaper TLS handshakes than RSA 4096, see charts/cert-manager/README.md
+    # P-384: cheaper TLS handshakes than RSA 4096, classically stronger
     algorithm: ECDSA
     size: 384
   dnsNames:
