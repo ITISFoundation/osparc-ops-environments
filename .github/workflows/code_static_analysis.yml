@@ -40,6 +40,11 @@ jobs:
       - name: Setup k8s toolchain
         uses: ./.github/actions/setup-k8s-toolchain
 
+      - name: Configure config location
+        uses: ./.github/actions/configure-config-location
+        with:
+          deployment: ci
+
       - name: Lint helmfile
         run: make --directory ./charts helmfile-lint
 
@@ -59,11 +64,16 @@ jobs:
       - name: Setup k8s toolchain
         uses: ./.github/actions/setup-k8s-toolchain
 
+      - name: Configure config location
+        uses: ./.github/actions/configure-config-location
+        with:
+          deployment: ci
+
       - name: Generate helm templates
         run: make --directory ./charts "$TRIVY_TEMPLATES_DIR"
 
       - name: Check Trivy coverage
-        run: make --directory ./charts/.ci-deployment check-trivy-coverage
+        run: make --directory ./charts/.deployments/ci check-trivy-coverage
 
       - name: Run trivy scan
         run: make --directory ./charts trivy-scan

@@ -1,0 +1,48 @@
+name: Deploy charts on local k8s cluster
+
+on:
+  pull_request:
+    paths:
+      - "charts/**"
+      - "scripts/common.Makefile"
+      - "scripts/create_local_k8s_cluster.bash"
+      - "scripts/kind_config.yaml"
+      - "scripts/local_k8s_cluster_network_policies.yaml"
+      - ".github/actions/setup-k8s-toolchain/**"
+      - ".github/actions/configure-config-location/**"
+      - ".github/workflows/deploy_k8s_cluster.yml"
+  # merge_group has no paths filter, and the queue needs the check reported anyway
+  merge_group: # necessary when adding a PR to a merge queue
+    branches:
+      - "main"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    # every OPS workload is pulled and started, and helmfile waits per release
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+
+      - name: Setup k8s toolchain
+        uses: ./.github/actions/setup-k8s-toolchain
+
+      - name: Configure config location
+        uses: ./.github/actions/configure-config-location
+        with:
+          deployment: local
+
+      - name: Create the cluster
+        run: make --directory ./charts -f local-k8s.Makefile create-k8s-cluster
+
+      - name: Deploy the releases of the local deployment
+        run: make --directory ./charts helmfile-sync
