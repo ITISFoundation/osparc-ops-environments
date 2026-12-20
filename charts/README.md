@@ -1,21 +1,11 @@
 # Welcome to our Kubernetes deployment
 
-## Installing requirements
+## Preqrequisites
 
-They are installed automatically on cluster start
+Install mise. See https://mise.jdx.dev/installing-mise.html
 
-## Running k8s cluster locally
+## Quickstart
 
-Use `./local-k8s.Makefile` targets.
-
-## FAQ
-
-#### helmfile apply fails. Files cannot be rendered properly. How to debug?
-
-Use `helmfile-tempalate` target with `--debug` argument. Example:
-
-```bash
-make helmfile-template RELEASE=traefik HELMFILE_EXTRA_ARGS='--debug'
-```
-
-This will print generated files even if format is not valid. Having this text can help you identify what is wrong.
+1) Configure `.config.location` to point to `charts/.deployments/local/repo.config` (use absolute path)
+2) Create a cluster with `./charts/local-k8s.Makefile` targets
+3) Deploy services with `helmfile-sync` target from `./charts/Makefile`

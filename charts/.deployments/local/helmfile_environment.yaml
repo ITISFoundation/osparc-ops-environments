@@ -1,0 +1,21 @@
+aws_ebs_csi_driver:
+  enabled: false
+
+cert_manager:
+  extra_values_files:
+    - ./cert-manager/values.selfsigned.yaml.gotmpl
+
+# needs a bucket reachable from the cluster (S3MANAGER_* in repo.config)
+s3manager:
+  enabled: false
+
+security_hardening:
+  extra_values_files:
+    - ./security-hardening/values.local.yaml
+
+standalone_dashboards:
+  extra_values_files:
+    - ./standalone-dashboards/values.onpremise.yaml.gotmpl
+
+topolvm:
+  enabled: false
