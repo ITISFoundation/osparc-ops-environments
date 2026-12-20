@@ -8,7 +8,8 @@ Input: $ARGUMENTS
 
 ## Rules
 
-- Input: exactly one Renovate PR URL. Missing or unreadable: STOP and ask.
+- Input: exactly one Renovate PR URL, optionally followed by a report file path. Missing or unreadable URL: STOP and ask.
+- Report file path given: also write the final report there, on STOP too (CI posts it as PR comment).
 - Print `## Step N: <title>` before each step.
 - Link every external claim; if unreachable, write `unavailable: <what>`.
 - Change only the dependency version in `Chart.yaml` and values/templates needed for compatibility. Never touch `appVersion` or the wrapper chart's `version`.
