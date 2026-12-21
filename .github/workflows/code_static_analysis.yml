@@ -30,6 +30,26 @@ jobs:
       - name: Run pre-commit
         uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
 
+  gitleaks:
+    # the action rejects merge_group events; the PR was already scanned before it entered the queue
+    if: github.event_name != 'merge_group'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      pull-requests: write # comments on the leaking lines
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          fetch-depth: 0 # scans the commits of the PR, not only the tip
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
   helmfile-static-checks:
     runs-on: ubuntu-22.04
 
