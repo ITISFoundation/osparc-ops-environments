@@ -51,19 +51,22 @@ A chart is pinned in one of two places:
    docs (upgrade notes, migration guide), linked: compatible (say why)
    or a required change (give the edit). Never propose changing
    `appVersion` or the wrapper chart's `version`.
-6. **Validation**: every check on the head commit (`gh pr checks <PR>`)
-   whose workflow job lints, renders, scans or installs the charts is a
-   gate; others are listed only. Pending: wait, up to the job's
-   `timeout-minutes`. Failed: quote the error (`gh run view <run>
-   --log-failed`) and name the release. Still pending or missing:
-   `unavailable`.
+6. **Validation**: read the head commit's checks with the available
+   GitHub tools (`gh pr checks <PR>` or the GitHub MCP server). Checks
+   whose workflow job lints, renders, scans or installs the charts are
+   gates; others are listed only. Failed: quote the error from the job
+   log and name the release. Pending: check once more before reporting;
+   still pending or missing: `unavailable` (re-request the review once
+   CI is done).
 
 ## Report
 
 The report is the review's output: post it in full as the review
 summary, never shortened to a one-line verdict. Every heading below
 appears, in this order, even when its content is `none` or
-`unavailable`; one finding per bullet.
+`unavailable`; one finding per bullet. Also post each required change
+as an inline comment on the line it concerns (e.g. in `Chart.yaml`);
+review tools that rewrite the summary keep inline comments.
 
 - `### Verdict`: the verdict, then one bullet per gate: security,
   images, workspace impact, validation.
