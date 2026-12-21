@@ -1,7 +1,0 @@
-{
-  "private": true,
-  "description": "Pins the opencode CLI used by .github/workflows/renovate_opencode_review.yml (managed by renovate)",
-  "dependencies": {
-    "opencode-ai": "1.19.6"
-  }
-}
