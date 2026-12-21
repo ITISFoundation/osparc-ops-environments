@@ -1,43 +1,67 @@
 ---
 name: helm-chart-update-review
-description: Use when reviewing a pull request from Renovate that changes charts/*/Chart.yaml or charts/helmfile.yaml.gotmpl; reviews the Helm chart bump and gives a merge verdict, without changing files.
+description: Use when reviewing a pull request from Renovate that changes charts/*/Chart.yaml, charts/*/Chart.lock or charts/helmfile.yaml.gotmpl; reviews the Helm chart bump and gives a merge verdict, without changing files.
 ---
 
-Review the Helm chart bump proposed in a Renovate PR. Read-only: this skill
-inspects and reports, it leaves every file as it is.
+Review the Helm chart bump in a Renovate PR and give a merge verdict.
+Read-only: report findings, never edit files.
 
 A chart is pinned in one of two places:
 
-- **Wrapper chart**: dependency in `charts/<release>/Chart.yaml`, its values and templates next to it.
-- **Helmfile release**: `chart:` + `version:` in `charts/helmfile.yaml.gotmpl`, its values in the files the release lists. One chart can back several releases (e.g. `app-template`); each one is affected.
+- **Wrapper chart**: dependency in `charts/<release>/Chart.yaml` and
+  `Chart.lock`; values and templates next to it.
+- **Helmfile release**: `chart:` + `version:` in
+  `charts/helmfile.yaml.gotmpl`; values in the files the release lists.
+  One chart can back several releases (e.g. `app-template`); each is affected.
 
 ## Rules
 
-- Input: a Renovate PR, either as URL or implicitly the pull request under
-  review. Neither given: STOP and ask.
-- Print `## Step N: <title>` before each step.
-- Link every external claim; if unreachable, write `unavailable: <what>`.
-- Only STOP conditions end the run early.
+- Input: the pull request under review, or a PR URL. Neither: stop and ask.
+- Every claim about upstream links its source; quote the line for each
+  breaking change.
+- A check you cannot run is `unavailable: <what>`; continue with the rest.
+
+## Verdicts
+
+- `may merge`: every gate passed.
+- `needs changes`: required changes found.
+- `needs manual check`: no finding, but a gate is unavailable.
+- `do not merge`: security finding.
 
 ## Steps
 
-1. **Read PR**: chart name, upstream repo, old/new version, where it is pinned (wrapper chart or helmfile release) and every affected release.
-2. **Security check** (GitHub, osv.dev): repo not transferred/renamed/archived; no advisory or compromise report; new tag on default branch by usual publisher; no unexplained changes to `.github/workflows`, publish config or maintainers between versions.
-3. **Chart changes**: one bullet per chart version (`<old> -> <new>`), breaking changes marked. Max 10, then `…`.
-4. **Image changes**: only if upstream `appVersion` changed: one bullet per image tag (`<old> -> <new>`). From release notes, flag breaking changes, deprecations and renamed/removed metrics that affect this workspace (values, templates, collector/alert configs, dashboards). Max 10, then `…`.
-5. **Required changes**: per inspected file of every affected release (`Chart.yaml` or its `helmfile.yaml.gotmpl` entry, `values*.yaml.gotmpl`, `templates/`, `files/`), list applicable step 3/4 items with the concrete edit. Include other references to the old version (e.g. pinned doc links). Change only chart versions and values/templates needed for compatibility; `appVersion` and the wrapper chart's `version` stay as they are.
-6. **Validate PR as is**: the working tree must be the PR head and `.config.location` must already point at `charts/.deployments/ci/repo.config` with synthetic credentials only; otherwise STOP and report validation as unavailable. Never render using a live deployment's credentials. In `charts/`, for every affected release, run `make helmfile-lint RELEASE=<release>`, then `make helmfile-template RELEASE=<release>`. A failure is a finding for the report.
-7. **Merge verdict**: decide from the evidence, not from the version jump alone. `may merge` only when every gate holds: security check clean (step 2), validation passed (step 6), no required changes (step 5). Otherwise `do not merge` for a security finding, else `needs changes` (or `merge with follow-up` when a non-blocking item needs a separate change).
+1. **Scope**: chart, upstream repo, old → new version, where it is pinned,
+   every affected release. For wrapper charts, `Chart.lock` matches
+   `Chart.yaml` (version, repository).
+2. **Security**: repo not transferred, renamed or archived; no advisory
+   (GitHub, osv.dev); release published by the usual publisher, tag commit
+   on the default branch; no unexplained changes to workflows, publish
+   config or maintainers between the two tags.
+3. **Chart changes**: per version between old and new, breaking changes
+   marked. Diff upstream `values.yaml` at both tags; note every renamed,
+   removed or retyped key.
+4. **Image changes**: only if upstream `appVersion` changed. Per image tag,
+   breaking changes, deprecations and renamed or removed metrics.
+5. **Workspace impact**: search the affected releases' values, templates,
+   alert rules and dashboards for every key and metric from steps 3–4.
+   Each hit is a required change with the concrete edit. Proposals stay
+   within chart versions and the values/templates compatibility needs;
+   never `appVersion` or the wrapper chart's `version`.
+6. **Validation**: only with the PR head checked out and `.config.location`
+   pointing at `charts/.deployments/ci/repo.config`; never with a live
+   deployment's credentials. In `charts/`, per affected release:
+   `make helmfile-lint RELEASE=<release>`, then
+   `make helmfile-template RELEASE=<release>`. A failure is a finding.
 
 ## Report
 
-Each section is a heading with one finding per bullet:
+Headings in this order, one finding per bullet:
 
-- `### Chart`: `<name>, <old> -> <new>`
-- `### Chart version changes`: from step 3
-- `### Image version changes`: from step 4, with workspace impact; or `no image change`
-- `### Security check`: repo state, advisories, publisher, workflow/config diff
+- `### Verdict`: the verdict, then one bullet per gate: security,
+  workspace impact, validation.
+- `### Chart`: `<name>, <old> -> <new>`, affected releases
+- `### Breaking changes`: from steps 3–4 with quoted source; or `none`
 - `### Required changes`: from step 5; or `none`
-- `### Validation`: command, pass/fail
+- `### Security`: from step 2
+- `### Validation`: commands and result; or `unavailable`
 - `### Unavailable checks`: or `none`
-- `### Merge verdict`: LAST section, the verdict, then each gate from step 7 as one bullet: security, validation, required changes.
