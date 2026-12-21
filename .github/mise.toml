@@ -1,3 +1,0 @@
-# CLI tools used by github actions/workflows
-[tools]
-"npm:@github/copilot" = "1.0.129"
