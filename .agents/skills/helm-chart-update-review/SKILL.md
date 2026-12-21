@@ -1,6 +1,6 @@
 ---
 name: helm-chart-update-review
-description: Review a Renovate PR that bumps a Helm chart under charts/ (wrapper Chart.yaml dependency or helmfile release) and give a merge verdict, without changing files.
+description: Use when reviewing a pull request from Renovate that changes charts/*/Chart.yaml or charts/helmfile.yaml.gotmpl; reviews the Helm chart bump and gives a merge verdict, without changing files.
 ---
 
 Review the Helm chart bump proposed in a Renovate PR. Read-only: this skill
@@ -13,9 +13,8 @@ A chart is pinned in one of two places:
 
 ## Rules
 
-- Input: one Renovate PR URL, optionally followed by a report file path.
-  Missing or unreadable URL: STOP and ask.
-- Report file path given: write the final report there, on STOP too.
+- Input: a Renovate PR, either as URL or implicitly the pull request under
+  review. Neither given: STOP and ask.
 - Print `## Step N: <title>` before each step.
 - Link every external claim; if unreachable, write `unavailable: <what>`.
 - Only STOP conditions end the run early.
