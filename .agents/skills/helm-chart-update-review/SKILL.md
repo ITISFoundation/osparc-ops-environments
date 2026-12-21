@@ -39,21 +39,26 @@ A chart is pinned in one of two places:
    config or maintainers between the two tags.
 3. **Chart changes**: per version between old and new, breaking changes
    marked. Diff upstream `values.yaml` at both tags; note every renamed,
-   removed or retyped key.
+   removed, retyped or changed-default key.
 4. **Image changes** (always, never skipped): list every container image
    the chart deploys at the old and the new version, wherever it is set:
    `appVersion`, image `repository`/`tag`/`digest` keys in upstream
    `values.yaml`, defaults in templates, `artifacthub.io/images`, and
-   subcharts. Then apply this workspace's values: an image our values pin
-   does not change with the bump; say so. For every image whose effective
-   tag changed, from its own release notes: breaking changes,
+   subcharts. Apply this workspace's values, then compare the complete
+   effective reference (`repository`, `tag`, `digest`): a value we pin is
+   unchanged, an upstream digest we do not pin is not. For every image
+   whose reference changed, from its own release notes: breaking changes,
    deprecations, and renamed or removed metrics. No image changed:
    say so with the evidence. Images not determinable: `unavailable`.
-5. **Workspace impact**: search the affected releases' values, templates,
-   alert rules and dashboards for every key and metric from steps 3–4.
-   Each hit is a required change with the concrete edit. Proposals stay
-   within chart versions and the values/templates compatibility needs;
-   never `appVersion` or the wrapper chart's `version`.
+5. **Workspace impact**: search the whole repository for every changed
+   key and metric from steps 3–4 by its exact name; a consumer can live in
+   another chart (a dashboard reading a metric the bumped chart exposes).
+   Decide each hit against the upstream change: a supported deprecation,
+   or an override that already matches the new type, is compatible.
+   Incompatible hits are required changes with the concrete edit; list the
+   others with the reason they are fine. Proposals stay within chart
+   versions and the values/templates compatibility needs; never
+   `appVersion` or the wrapper chart's `version`.
 6. **Validation**: only with the PR head checked out and `.config.location`
    pointing at `charts/.deployments/ci/repo.config`; never with a live
    deployment's credentials. In `charts/`, per affected release:
@@ -71,7 +76,8 @@ Headings in this order, one finding per bullet:
   `<image>: <old tag> -> <new tag>` with where it is set and whether our
   values pin it; or `no image change` with evidence
 - `### Breaking changes`: from steps 3–4 with quoted source; or `none`
-- `### Required changes`: from step 5; or `none`
+- `### Required changes`: incompatible hits from step 5; or `none`. Below
+  them, `Compatible hits`: each other hit with the reason it is fine
 - `### Security`: from step 2
 - `### Validation`: commands and result; or `unavailable`
 - `### Unavailable checks`: or `none`
