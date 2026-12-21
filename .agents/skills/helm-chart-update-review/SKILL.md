@@ -59,11 +59,12 @@ A chart is pinned in one of two places:
    others with the reason they are fine. Proposals stay within chart
    versions and the values/templates compatibility needs; never
    `appVersion` or the wrapper chart's `version`.
-6. **Validation**: only with the PR head checked out and `.config.location`
-   pointing at `charts/.deployments/ci/repo.config`; never with a live
-   deployment's credentials. In `charts/`, per affected release:
-   `make helmfile-lint RELEASE=<release>`, then
-   `make helmfile-template RELEASE=<release>`. A failure is a finding.
+6. **Validation**: the results of the pull request's CI checks:
+   `helmfile-static-checks` lints and renders every release, and the
+   `deploy` job of "Deploy charts on local k8s cluster" installs them on
+   a local cluster, which catches failing CRDs, image pulls and pods that
+   rendering cannot. On failure, quote the error from the log and name the
+   affected release. A check pending or missing: `unavailable`.
 
 ## Report
 
@@ -79,5 +80,6 @@ Headings in this order, one finding per bullet:
 - `### Required changes`: incompatible hits from step 5; or `none`. Below
   them, `Compatible hits`: each other hit with the reason it is fine
 - `### Security`: from step 2
-- `### Validation`: commands and result; or `unavailable`
+- `### Validation`: result per check, with the quoted error on failure;
+  or `unavailable`
 - `### Unavailable checks`: or `none`
