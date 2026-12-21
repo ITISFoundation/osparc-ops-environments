@@ -9,6 +9,7 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=499"] # ensures docker config compatability for all files
       - id: check-merge-conflict
+      - id: no-commit-to-branch
       - id: check-yaml
         args: ["--allow-multiple-documents"]
         exclude: ^(.*.go.yml)|(.*.template.y*ml)$|^charts/
