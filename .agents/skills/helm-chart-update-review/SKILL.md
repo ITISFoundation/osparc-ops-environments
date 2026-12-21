@@ -40,8 +40,15 @@ A chart is pinned in one of two places:
 3. **Chart changes**: per version between old and new, breaking changes
    marked. Diff upstream `values.yaml` at both tags; note every renamed,
    removed or retyped key.
-4. **Image changes**: only if upstream `appVersion` changed. Per image tag,
-   breaking changes, deprecations and renamed or removed metrics.
+4. **Image changes** (always, never skipped): list every container image
+   the chart deploys at the old and the new version, wherever it is set:
+   `appVersion`, image `repository`/`tag`/`digest` keys in upstream
+   `values.yaml`, defaults in templates, `artifacthub.io/images`, and
+   subcharts. Then apply this workspace's values: an image our values pin
+   does not change with the bump; say so. For every image whose effective
+   tag changed, from its own release notes: breaking changes,
+   deprecations, and renamed or removed metrics. No image changed:
+   say so with the evidence. Images not determinable: `unavailable`.
 5. **Workspace impact**: search the affected releases' values, templates,
    alert rules and dashboards for every key and metric from steps 3–4.
    Each hit is a required change with the concrete edit. Proposals stay
@@ -58,8 +65,11 @@ A chart is pinned in one of two places:
 Headings in this order, one finding per bullet:
 
 - `### Verdict`: the verdict, then one bullet per gate: security,
-  workspace impact, validation.
+  images, workspace impact, validation.
 - `### Chart`: `<name>, <old> -> <new>`, affected releases
+- `### Image changes`: one bullet per image,
+  `<image>: <old tag> -> <new tag>` with where it is set and whether our
+  values pin it; or `no image change` with evidence
 - `### Breaking changes`: from steps 3–4 with quoted source; or `none`
 - `### Required changes`: from step 5; or `none`
 - `### Security`: from step 2
