@@ -40,31 +40,23 @@ A chart is pinned in one of two places:
 3. **Chart changes**: per version between old and new, breaking changes
    marked. Diff upstream `values.yaml` at both tags; note every renamed,
    removed, retyped or changed-default key.
-4. **Image changes** (always, never skipped): list every container image
-   the chart deploys at the old and the new version, wherever it is set:
-   `appVersion`, image `repository`/`tag`/`digest` keys in upstream
-   `values.yaml`, defaults in templates, `artifacthub.io/images`, and
-   subcharts. Apply this workspace's values, then compare the complete
-   effective reference (`repository`, `tag`, `digest`): a value we pin is
-   unchanged, an upstream digest we do not pin is not. For every image
-   whose reference changed, from its own release notes: breaking changes,
-   deprecations, and renamed or removed metrics. No image changed:
-   say so with the evidence. Images not determinable: `unavailable`.
-5. **Workspace impact**: search the whole repository for every changed
-   key and metric from steps 3–4 by its exact name; a consumer can live in
-   another chart (a dashboard reading a metric the bumped chart exposes).
-   Decide each hit against the upstream change: a supported deprecation,
-   or an override that already matches the new type, is compatible.
-   Incompatible hits are required changes with the concrete edit; list the
-   others with the reason they are fine. Proposals stay within chart
-   versions and the values/templates compatibility needs; never
+4. **Image changes** (never skipped): list every image the chart deploys
+   (`appVersion`, image keys in `values.yaml`, subcharts, etc.) with our
+   values applied, as old -> new (`repository`, `tag`, `digest`). Per
+   changed image, from its release notes: breaking changes, deprecations,
+   renamed or removed metrics. No change: show the evidence.
+5. **Workspace impact**: search the whole repository by exact name for
+   everything changed in 3–4 (e.g. values keys, metric references, doc
+   links containing version numbers). Decide each hit from the upstream
+   docs (upgrade notes, migration guide), linked: compatible (say why)
+   or a required change (give the edit). Never propose changing
    `appVersion` or the wrapper chart's `version`.
-6. **Validation**: the results of the pull request's CI checks:
-   `helmfile-static-checks` lints and renders every release, and the
-   `deploy` job of "Deploy charts on local k8s cluster" installs them on
-   a local cluster, which catches failing CRDs, image pulls and pods that
-   rendering cannot. On failure, quote the error from the log and name the
-   affected release. A check pending or missing: `unavailable`.
+6. **Validation**: every check on the head commit (`gh pr checks <PR>`)
+   whose workflow job lints, renders, scans or installs the charts is a
+   gate; others are listed only. Pending: wait, up to the job's
+   `timeout-minutes`. Failed: quote the error (`gh run view <run>
+   --log-failed`) and name the release. Still pending or missing:
+   `unavailable`.
 
 ## Report
 
@@ -83,6 +75,6 @@ appears, in this order, even when its content is `none` or
 - `### Required changes`: incompatible hits from step 5; or `none`. Below
   them, `Compatible hits`: each other hit with the reason it is fine
 - `### Security`: from step 2
-- `### Validation`: result per check, with the quoted error on failure;
-  or `unavailable`
+- `### Validation`: one bullet per gate check (passed, failed with the
+  quoted error, or `unavailable`), then the other checks
 - `### Unavailable checks`: or `none`
