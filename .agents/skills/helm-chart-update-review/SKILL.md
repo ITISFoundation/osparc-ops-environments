@@ -68,7 +68,10 @@ A chart is pinned in one of two places:
 
 ## Report
 
-Headings in this order, one finding per bullet:
+The report is the review's output: post it in full as the review
+summary, never shortened to a one-line verdict. Every heading below
+appears, in this order, even when its content is `none` or
+`unavailable`; one finding per bullet.
 
 - `### Verdict`: the verdict, then one bullet per gate: security,
   images, workspace impact, validation.
