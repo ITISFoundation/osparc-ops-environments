@@ -1,0 +1,276 @@
+# https://hub.docker.com/r/metabase/metabase/tags
+
+{{- $port := 3000 }}
+{{- $metricsPort := 9191 }}
+{{- $pathPrefix := "/metabase" }}
+{{- $stripPrefix := printf "%s-strip-prefix" .Release.Name }}
+{{- $dbHost := requiredEnv "POSTGRES_ENDPOINT" | splitList ":" | first }}
+{{- $dbPort := requiredEnv "POSTGRES_PORT" }}
+
+controllers:
+  metabase:
+    replicas: {{ requiredEnv "METABASE_REPLICAS" }}
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        # the image has no USER and its entrypoint only creates the "metabase"
+        # account (uid/gid 2000) when it is started as root; started as any other
+        # uid it execs java directly, so the uid has to be pinned to the one the
+        # entrypoint would pick. On an image version bump, re-check run_metabase.sh.
+        runAsUser: 2000
+        runAsGroup: 2000
+        # keeps the mounted volumes writable for the uid above
+        fsGroup: 2000
+        seccompProfile:
+          type: RuntimeDefault
+      nodeSelector:
+        node-role.kubernetes.io/ops: ""
+    containers:
+      metabase:
+        image:
+          # explicit docker.io prefix: trivy config scans match the registry literally as
+          # written in the image ref, so the implicit form trips KSV-0125
+          repository: docker.io/metabase/metabase
+          tag: "v0.54.13.3"
+          digest: "sha256:e3c833591e25c6417baa87726a5bd6d222de76b4cf6385beeb81c9b9a2e6eaf5"
+        # java resolves the log and temp paths it is handed relative to the working
+        # directory, which would be / on a read-only root filesystem
+        workingDir: /tmp
+        # only the database credentials, everything else stays in env
+        envFrom:
+          - secretRef:
+              name: {{ .Release.Name }}-database-credentials
+        env:
+          MB_DB_TYPE: postgres
+          MB_DB_HOST: {{ $dbHost | quote }}
+          MB_DB_PORT: {{ $dbPort | quote }}
+          MB_DB_DBNAME: {{ requiredEnv "METABASE_POSTGRES_DB" | quote }}
+          # has to carry the ingress prefix, otherwise metabase reports a
+          # site-URL/path mismatch and builds links without the prefix
+          MB_SITE_URL: https://{{ requiredEnv "K8S_MONITORING_FQDN" }}{{ $pathPrefix }}/
+          MB_HEALTH_CHECK_LOGGING_ENABLED: "false"
+          # https://www.metabase.com/docs/latest/installation-and-operation/observability-with-prometheus
+          MB_PROMETHEUS_SERVER_PORT: {{ $metricsPort | quote }}
+          MB_PASSWORD_COMPLEXITY: strong
+          MB_PASSWORD_LENGTH: "20"
+          JAVA_TIMEZONE: UTC
+          # the entrypoint appends its own options to JAVA_OPTS
+          JAVA_OPTS: -Dlog4j.configurationFile=file:/etc/metabase/log4j2.xml
+          # the image's /plugins is not writable on a read-only root filesystem
+          MB_PLUGINS_DIR: /tmp/plugins
+          # the pinned uid has no passwd entry, so java would fall back to / for user.home
+          HOME: /tmp
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: "1"
+            memory: 1Gi
+          limits:
+            cpu: "2"
+            memory: 2Gi
+        probes:
+          # the chart renders no probes by default, so they are set explicitly;
+          # the first start of a new version runs database migrations, so they get
+          # a startup probe instead of a liveness probe that would kill it midway
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 30
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 5
+configMaps:
+  logging-configuration:
+    forceRename: {{ .Release.Name }}-logging-configuration
+    # based on https://github.com/metabase/metabase/blob/v0.54.14.3/resources/log4j2.xml,
+    # console-only so nothing writes into the read-only root filesystem
+    data:
+      log4j2.xml: |
+        <?xml version="1.0" encoding="UTF-8"?>
+        <Configuration>
+          <Appenders>
+            <Console name="STDOUT" target="SYSTEM_OUT" follow="true">
+              <PatternLayout pattern="%date %level %logger{2} :: %message %notEmpty{%X}%n%throwable">
+                <replace regex=":basic-auth \\[.*\\]" replacement=":basic-auth [redacted]"/>
+              </PatternLayout>
+            </Console>
+          </Appenders>
+
+          <Loggers>
+            <Logger name="com.mchange" level="ERROR"/>
+            <Logger name="liquibase" level="INFO"/>
+            <Logger name="metabase" level="INFO"/>
+            <Logger name="metabase-enterprise" level="INFO"/>
+            <Logger name="metabase.metabot" level="INFO"/>
+            <Logger name="metabase.plugins" level="INFO"/>
+            <Logger name="metabase.query-processor.async" level="INFO"/>
+            <Logger name="metabase.server.middleware" level="INFO"/>
+            <Logger name="org.quartz" level="INFO"/>
+            <Logger name="net.snowflake.client.jdbc.SnowflakeConnectString" level="ERROR"/>
+            <Logger name="net.snowflake.client.core.SessionUtil" level="FATAL"/>
+
+            <Root level="WARN">
+              <AppenderRef ref="STDOUT"/>
+            </Root>
+          </Loggers>
+        </Configuration>
+secrets:
+  database-credentials:
+    forceRename: {{ .Release.Name }}-database-credentials
+    # keys are the app's own env names, consumed wholesale through envFrom
+    stringData:
+      MB_DB_USER: {{ requiredEnv "METABASE_POSTGRES_USER" | quote }}
+      MB_DB_PASS: {{ requiredEnv "METABASE_POSTGRES_PASSWORD" | quote }}
+persistence:
+  tmp:
+    type: emptyDir
+    sizeLimit: 1Gi
+    globalMounts:
+      - path: /tmp
+  metabase-db:
+    # the H2 path the image entrypoint would create; the postgres backend does not
+    # use it, but the mount keeps it out of the read-only root filesystem
+    type: emptyDir
+    sizeLimit: 1Gi
+    globalMounts:
+      - path: /metabase.db
+  logging-configuration:
+    type: configMap
+    identifier: logging-configuration
+    globalMounts:
+      # mounted as a directory: a subPath file mount cannot be created inside a
+      # read-only root filesystem
+      - path: /etc/metabase
+        readOnly: true
+service:
+  metabase:
+    ports:
+      http:
+        port: {{ $port }}
+        targetPort: {{ $port }}
+  metrics:
+    ports:
+      metrics:
+        port: {{ $metricsPort }}
+        targetPort: {{ $metricsPort }}
+ingress:
+  metabase:
+    annotations:
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.middlewares: >-
+        {{ .Values.sharedOps.traefik.ipWhitelistMiddlewareRef }},
+        {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }},
+        {{ .Release.Namespace }}_{{ $stripPrefix }}@kubernetescrd
+    hosts:
+      - host: {{ requiredEnv "K8S_MONITORING_FQDN" | quote }}
+        paths:
+          - path: {{ $pathPrefix }}
+            pathType: Prefix
+            # two services exist, so auto-detection is refused by the chart
+            service:
+              identifier: metabase
+rawResources:
+  service-monitor:
+    forceRename: {{ .Release.Name }}
+    manifest:
+      apiVersion: monitoring.coreos.com/v1
+      kind: ServiceMonitor
+      metadata: {}
+      spec:
+        selector:
+          matchLabels:
+            # the metrics service is the only one of the release's two services
+            app.kubernetes.io/name: {{ .Release.Name }}
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/service: {{ .Release.Name }}-metrics
+        endpoints:
+          - port: metrics
+            path: /metrics
+  strip-prefix:
+    manifest:
+      apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata: {}
+      spec:
+        stripPrefix:
+          prefixes:
+            - {{ $pathPrefix }}
+  network-policy:
+    forceRename: {{ .Release.Name }}
+    manifest:
+      apiVersion: projectcalico.org/v3
+      kind: NetworkPolicy
+      metadata: {}
+      spec:
+        selector: >-
+          app.kubernetes.io/name == "{{ .Release.Name }}"
+          && app.kubernetes.io/instance == "{{ .Release.Name }}"
+        types:
+          - Ingress
+          - Egress
+        ingress:
+          # TCP: Traefik -> metabase UI
+          - action: Allow
+            protocol: TCP
+            source:
+              # traefik runs with hostNetwork; scope by private CIDRs, same
+              # approach as other charts in this repo.
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+            destination:
+              ports:
+                - {{ $port }}
+          # TCP: vmagent -> metabase metrics
+          - action: Allow
+            protocol: TCP
+            source:
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+            destination:
+              ports:
+                - {{ $metricsPort }}
+        egress:
+          # TCP: metabase -> its application database and every warehouse it queries.
+          # shortcut: private networks only, add CIDRs when a database lives elsewhere
+          - action: Allow
+            protocol: TCP
+            destination:
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+              ports:
+                - {{ $dbPort }}

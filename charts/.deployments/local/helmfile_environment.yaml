@@ -19,3 +19,8 @@ standalone_dashboards:
 
 topolvm:
   enabled: false
+
+# metabase exits when its application database is unreachable, and the local
+# cluster has none
+metabase:
+  enabled: false

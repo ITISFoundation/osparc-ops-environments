@@ -9,6 +9,9 @@ topolvm:
 s3manager:
   enabled: true
 
+metabase:
+  enabled: true
+
 grafana:
   extra_values_files:
     - ./grafana/values.aws.yaml.gotmpl

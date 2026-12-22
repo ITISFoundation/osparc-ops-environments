@@ -326,6 +326,31 @@ releases:
     values:
       - ./redis-commander/values.common.yaml.gotmpl
 
+{{- if (.Values | get "metabase.enabled" true) }}
+  # needs a PostgreSQL reachable from the cluster: metabase refuses to start
+  # without its application database
+  - name: metabase
+    namespace: metabase
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 5.3.0
+    createNamespace: false
+    needs:
+      - {{ .Values.sharedOps.traefik.namespace }}/traefik
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./metabase/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./metabase/namespace.yaml"]
+    values:
+      - ./metabase/values.common.yaml.gotmpl
+{{- end }}
+
 {{- if (.Values | get "s3manager.enabled" false) }}
   # only deployed on-premise: it browses the self-hosted storage buckets
   - name: s3manager
