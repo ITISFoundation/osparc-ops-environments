@@ -689,8 +689,6 @@ services:
     deploy:
       replicas: ${REDIS_SELF_HOSTED_REPLICAS}
       labels:
-        # Valkey starts without --port, so the container port is always 6379.
-        # REDIS_PORT only picks the port the ops Traefik publishes.
         - traefik.enable=true
         - traefik.swarm.network=${PUBLIC_NETWORK}
         - traefik.tcp.services.${PREFIX_STACK_NAME}_redis.loadBalancer.server.port=6379
