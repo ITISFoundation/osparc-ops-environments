@@ -1,5 +1,10 @@
 # Repository instructions
 
+## Git workflow
+
+- Never make changes directly on `main`. Create a dedicated branch and ask
+  the user whether to work in a separate git worktree.
+
 ## Security
 
 - Secrets never reach output: a credential that hits a console, log or diff
