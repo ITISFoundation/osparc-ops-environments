@@ -305,6 +305,27 @@ releases:
     values:
       - ./adminer/values.common.yaml.gotmpl
 
+  - name: redis-commander
+    namespace: redis-commander
+    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
+    version: 5.3.0
+    createNamespace: false
+    needs:
+      - {{ .Values.sharedOps.traefik.namespace }}/traefik
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./redis-commander/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./redis-commander/namespace.yaml"]
+    values:
+      - ./redis-commander/values.common.yaml.gotmpl
+
 {{- if (.Values | get "s3manager.enabled" false) }}
   # only deployed on-premise: it browses the self-hosted storage buckets
   - name: s3manager
