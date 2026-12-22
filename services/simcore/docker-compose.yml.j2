@@ -685,8 +685,19 @@ services:
   redis:
     networks:
       - monitored
+      - public
     deploy:
       replicas: ${REDIS_SELF_HOSTED_REPLICAS}
+      labels:
+        # Valkey starts without --port, so the container port is always 6379.
+        # REDIS_PORT only picks the port the ops Traefik publishes.
+        - traefik.enable=true
+        - traefik.swarm.network=${PUBLIC_NETWORK}
+        - traefik.tcp.services.${PREFIX_STACK_NAME}_redis.loadBalancer.server.port=6379
+        - traefik.tcp.routers.${PREFIX_STACK_NAME}_redis.service=${PREFIX_STACK_NAME}_redis
+        - traefik.tcp.routers.${PREFIX_STACK_NAME}_redis.entrypoints=redis
+        - traefik.tcp.routers.${PREFIX_STACK_NAME}_redis.tls=false
+        - "traefik.tcp.routers.${PREFIX_STACK_NAME}_redis.rule=ClientIP(`10.0.0.0/8`) || ClientIP(`172.16.0.0/12`) || ClientIP(`192.168.0.0/16`)"
       update_config:
         parallelism: 2
         order: start-first
