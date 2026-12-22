@@ -12,3 +12,5 @@
 - Every workload must have probes (e.g. startup, liveness, readiness)
 
 - Every OPS workload exposed (e.g. metrics or logs UI) must have secure connection (TLS), password authentication, ip whitelist
+
+- Every workload version (remote chart or image if local chart) is tracked by Renovate
