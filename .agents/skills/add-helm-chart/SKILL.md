@@ -21,7 +21,7 @@ Don't write them from scratch.
 | Only our own manifests | Local chart with `templates/` only | `charts/security-hardening/` |
 
 The directory name **must equal the release name**. Otherwise CI
-(`charts/.ci-deployment/Makefile` → `check-trivy-coverage`) fails.
+(`charts/.deployments/ci/Makefile` → `check-trivy-coverage`) fails.
 
 ## 2. Create the chart
 
@@ -49,20 +49,25 @@ Add it to `charts/helmfile.yaml.gotmpl`, copying the reference release
 
 ## 4. CI and tooling
 
-- New `requiredEnv` variables: add stub values to `charts/.ci-deployment/repo.config`.
-- Optional release: enable it in `charts/.ci-deployment/helmfile_environment.yaml`.
+- New `requiredEnv` variables: add stub values to the `repo.config` of **every**
+  deployment that renders the release — `.deployments/ci` (lint/template/trivy) and
+  `.deployments/local` (the deploy job installs all releases on a kind cluster). A stub
+  missing from one of them fails that job with `required env var ... is not set`. The
+  stubbed host need not resolve as long as no probe connects to it (see
+  `POSTGRES_ENDPOINT`).
+- Optional release: enable it in `charts/.deployments/ci/helmfile_environment.yaml`.
 - app-template chart: add the values file to the `customManagers` pattern in `renovate.jsonc`.
 - Unavoidable trivy findings: add a scoped, justified entry to `charts/.trivyignore.yaml`.
 
 ## 5. Validate
 
 The repo-root `.config.location` points to the active `repo.config`. Back it up,
-point it to `charts/.ci-deployment/repo.config`, and restore it afterwards.
+point it to `charts/.deployments/ci/repo.config`, and restore it afterwards.
 Then run in `charts/`:
 
 - `make helmfile-lint RELEASE=<release-name>`
 - `make helmfile-template RELEASE=<release-name>`
 - `make trivy-scan TRIVY_TEMPLATES_DIR=/tmp/rendered-helm-templates`
-- `make --directory .ci-deployment check-trivy-coverage TRIVY_TEMPLATES_DIR=/tmp/rendered-helm-templates`
+- `make --directory .deployments/ci check-trivy-coverage TRIVY_TEMPLATES_DIR=/tmp/rendered-helm-templates`
 
 On a cluster, run `make helmfile-diff RELEASE=<release-name>` before applying.
