@@ -1,0 +1,43 @@
+name: Setup k8s toolchain
+description: Install the k8s tools pinned in charts/mise.local.toml
+
+# Tool installation is deployment-agnostic: which deployment a job acts on is
+# decided by the caller, in its own step that writes .config.location.
+
+runs:
+  using: composite
+  steps:
+    - name: Set helm plugins dir
+      shell: bash
+      run: echo "HELM_PLUGINS=${HOME}/.local/share/helm/plugins" >> "${GITHUB_ENV}"
+
+    - name: Cache tools and helm plugins
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.local/share/mise/installs
+          ~/.local/share/helm/plugins
+        key: k8s-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('charts/mise.local.toml') }}
+
+    - name: mise
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      with:
+        install: false
+        cache: false
+        working_directory: charts
+
+    - name: Install k8s tools
+      shell: bash
+      working-directory: charts
+      # same recipe as `make -f local-k8s.Makefile install-k8s-tools`, but
+      # called directly: that make target includes common.Makefile, which
+      # requires a valid .config.location - a dependency this action must not
+      # have. Versions stay pinned in charts/mise.local.toml.
+      run: |
+        mise trust --quiet mise.local.toml
+        mise install
+
+    - name: Export tool paths
+      shell: bash
+      working-directory: charts
+      run: mise env --paths >> "${GITHUB_PATH}"
