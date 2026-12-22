@@ -1,0 +1,56 @@
+# Sets a floor for certificate keys: RSA >= 2048 or ECDSA >= 384. 256-bit curves
+# (P-256, Ed25519) are retired: current guidance expects them to fall first.
+# RSA 2048 stays accepted: cert-manager and third-party charts default to it (unset size).
+# This is an interim floor, not post-quantum protection: cert-manager offers no
+# post-quantum signature algorithm yet.
+#
+# Not covered: CertificateRequest objects created directly (e.g. csi-driver, istio-csr)
+# bypass this policy, since only Certificate resources are matched.
+#
+# To skip enforcement for a specific certificate, add the following label to its metadata:
+#   metadata:
+#     labels:
+#       skip-certificate-key-vap: "true"
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-approved-certificate-key-algorithm
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["cert-manager.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["certificates"]
+  variables:
+    - name: key_algorithm
+      expression: >-
+        has(object.spec.privateKey) && has(object.spec.privateKey.algorithm)
+        ? object.spec.privateKey.algorithm : "RSA"
+    - name: key_size
+      expression: >-
+        has(object.spec.privateKey) && has(object.spec.privateKey.size)
+        ? object.spec.privateKey.size : 0
+    - name: skip
+      expression: >-
+        has(object.metadata.labels) &&
+        'skip-certificate-key-vap' in object.metadata.labels &&
+        object.metadata.labels['skip-certificate-key-vap'] != 'false'
+  validations:
+    - expression: >-
+        variables.skip ||
+        (variables.key_algorithm == "RSA" &&
+          (variables.key_size == 0 || variables.key_size >= 2048)) ||
+        (variables.key_algorithm == "ECDSA" && variables.key_size >= 384)
+      message: >-
+        Certificate private keys must use RSA (size unset or >= 2048)
+        or ECDSA with size 384 or 521. 256-bit ECC (P-256, Ed25519) is not allowed.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-approved-certificate-key-algorithm-binding
+spec:
+  policyName: require-approved-certificate-key-algorithm
+  validationActions: ["Deny"]
