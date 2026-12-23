@@ -28,7 +28,7 @@ spec:
           - 192.168.0.0/16
       destination:
         ports:
-          - 5432
+          - postgresql
     # TCP: operator -> instance manager
     - action: Allow
       protocol: TCP
@@ -37,7 +37,7 @@ spec:
         selector: app.kubernetes.io/name == "cloudnative-pg"
       destination:
         ports:
-          - 8000
+          - status
     # TCP: vmagent -> postgres exporter metrics
     - action: Allow
       protocol: TCP
@@ -48,7 +48,7 @@ spec:
           && app.simcore.io/part-of == "{{ .Values.metricsNamespace }}"
       destination:
         ports:
-          - 9187
+          - metrics
   egress:
     # TCP: instance manager -> Kubernetes API server
     - action: Allow
@@ -66,7 +66,7 @@ spec:
       destination:
         selector: has(cnpg.io/cluster)
         ports:
-          - 5432
+          - postgresql
     # TCP: barman-cloud sidecar -> S3. The endpoint may live outside the
     # cluster networks.
     - action: Allow

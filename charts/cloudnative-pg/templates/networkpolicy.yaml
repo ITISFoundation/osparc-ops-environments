@@ -76,4 +76,4 @@ spec:
         namespaceSelector: 'kubernetes.io/metadata.name == "{{ .Values.postgresNamespace }}"'
         selector: has(cnpg.io/cluster)
         ports:
-          - 8000
+          - status
