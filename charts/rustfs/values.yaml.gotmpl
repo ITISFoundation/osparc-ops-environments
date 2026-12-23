@@ -5,6 +5,10 @@ postgresNamespace: {{ .Values.sharedOps.postgres.namespace }}
 rustfs:
   fullnameOverride: {{ .Release.Name }}
 
+  service:
+    endpoint:
+      port: {{ requiredEnv "RUSTFS_PORT" }}
+
   mode:
     standalone:
       enabled: true
