@@ -326,6 +326,27 @@ releases:
     values:
       - ./redis-commander/values.common.yaml.gotmpl
 
+{{- if (.Values | get "rustfs.enabled" false) }}
+  # only deployed locally: on-premise and cloud deployments bring their own S3
+  - name: rustfs
+    namespace: rustfs
+    chart: ./rustfs
+    createNamespace: false
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./rustfs/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./rustfs/namespace.yaml"]
+    values:
+      - ./rustfs/values.yaml.gotmpl
+{{- end }}
+
 {{- if (.Values | get "s3manager.enabled" false) }}
   # only deployed on-premise: it browses the self-hosted storage buckets
   - name: s3manager
@@ -335,6 +356,9 @@ releases:
     createNamespace: false
     needs:
       - {{ .Values.sharedOps.traefik.namespace }}/traefik
+      {{- if (.Values | get "rustfs.enabled" false) }}
+      - rustfs/rustfs
+      {{- end }}
     hooks:
       - events:
           - presync

@@ -5,9 +5,11 @@ cert_manager:
   extra_values_files:
     - ./cert-manager/values.selfsigned.yaml.gotmpl
 
-# needs a bucket reachable from the cluster (S3MANAGER_* in repo.config)
+rustfs:
+  enabled: true
+
 s3manager:
-  enabled: false
+  enabled: true
 
 security_hardening:
   extra_values_files:
