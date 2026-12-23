@@ -2,7 +2,12 @@
 
 {{- $s3Endpoint := urlParse (requiredEnv "POSTGRES_BACKUP_S3_ENDPOINT") }}
 
+{{- if ne (requiredEnv "POSTGRES_PORT") "5432" }}
+{{- fail "POSTGRES_PORT must be 5432: CloudNativePG does not allow changing the PostgreSQL port" }}
+{{- end }}
+
 kubernetesApiServerPort: {{ requiredEnv "KUBERNETES_API_SERVER_PORT" }}
+postgresPort: {{ requiredEnv "POSTGRES_PORT" }}
 metricsNamespace: {{ .Values.sharedOps.victoriaMetrics.namespace }}
 operatorNamespace: {{ .Values.sharedOps.postgres.operatorNamespace }}
 backupS3Port: {{ $s3Endpoint.host | splitList ":" | rest | first | default (eq $s3Endpoint.scheme "http" | ternary 80 443) }}

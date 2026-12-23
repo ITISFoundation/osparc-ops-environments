@@ -28,7 +28,7 @@ spec:
           - 192.168.0.0/16
       destination:
         ports:
-          - postgresql
+          - {{ .Values.postgresPort }}
     # TCP: operator -> instance manager
     - action: Allow
       protocol: TCP
@@ -66,7 +66,7 @@ spec:
       destination:
         selector: has(cnpg.io/cluster)
         ports:
-          - postgresql
+          - {{ .Values.postgresPort }}
     # TCP: barman-cloud sidecar -> S3. The endpoint may live outside the
     # cluster networks.
     - action: Allow
