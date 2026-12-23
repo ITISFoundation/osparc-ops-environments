@@ -11,6 +11,10 @@ rustfs:
 s3manager:
   enabled: true
 
+# needs a backup bucket reachable from the cluster (POSTGRES_BACKUP_S3_* in repo.config)
+postgres:
+  enabled: false
+
 security_hardening:
   extra_values_files:
     - ./security-hardening/values.local.yaml

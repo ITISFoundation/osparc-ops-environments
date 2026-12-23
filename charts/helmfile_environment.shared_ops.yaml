@@ -16,6 +16,9 @@ sharedOps:
     vmAuthHttpPort: 8427
     vmauthServiceName: vmauth-vm-k8s-stack
     namespace: victoria-metrics-k8s-stack
+  postgres:
+    namespace: postgres
+    operatorNamespace: cnpg-system
   traefik:
     namespace: traefik
     basicAuthMiddlewareName: basic-auth

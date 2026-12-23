@@ -377,6 +377,49 @@ releases:
       - ./s3manager/values.common.yaml.gotmpl
 {{- end }}
 
+{{- if (.Values | get "postgres.enabled" false) }}
+  - name: cloudnative-pg
+    namespace: {{ .Values.sharedOps.postgres.operatorNamespace }}
+    chart: ./cloudnative-pg
+    createNamespace: false
+    needs:
+      - cert-manager/cert-manager
+      - victoria-metrics-operator/prometheus-operator-crds
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./cloudnative-pg/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./cloudnative-pg/namespace.yaml"]
+    values:
+      - ./cloudnative-pg/values.yaml.gotmpl
+
+  - name: postgres
+    namespace: {{ .Values.sharedOps.postgres.namespace }}
+    chart: ./postgres
+    createNamespace: false
+    needs:
+      - {{ .Values.sharedOps.postgres.operatorNamespace }}/cloudnative-pg
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./postgres/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./postgres/namespace.yaml"]
+    values:
+      - ./postgres/values.yaml.gotmpl
+{{- end }}
+
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}
   - name: aws-ebs-csi-driver
     namespace: aws-ebs-csi-driver
