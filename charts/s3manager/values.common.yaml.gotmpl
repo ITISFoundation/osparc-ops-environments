@@ -3,6 +3,8 @@
 {{- $port := 8080 }}
 {{- $pathPrefix := "/s3manager" }}
 {{- $stripPrefix := printf "%s-strip-prefix" .Release.Name }}
+{{- $s3Endpoint := requiredEnv "S3MANAGER_S3_ENDPOINT" }}
+{{- $s3Port := regexFind "[0-9]+$" (regexFind ":[0-9]+$" $s3Endpoint) | default "443" }}
 
 controllers:
   s3manager:
@@ -41,6 +43,7 @@ controllers:
           # the app is proxy-stripped (sees "/"), ROOT_URL makes its generated links
           # carry the prefix back
           ROOT_URL: {{ trimPrefix "/" $pathPrefix | quote }}
+          USE_SSL: {{ env "S3MANAGER_S3_USE_SSL" | default "true" | quote }}
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
@@ -120,7 +123,7 @@ rawResources:
       # keys are the app's unnumbered single-instance env names (renders one account
       # named "Default"), consumed wholesale via the container's envFrom
       stringData:
-        ENDPOINT: {{ requiredEnv "S3MANAGER_S3_ENDPOINT" | quote }}
+        ENDPOINT: {{ $s3Endpoint | quote }}
         ACCESS_KEY_ID: {{ requiredEnv "S3MANAGER_S3_ACCESS_KEY" | quote }}
         SECRET_ACCESS_KEY: {{ requiredEnv "S3MANAGER_S3_SECRET_KEY" | quote }}
   strip-prefix:
@@ -168,4 +171,4 @@ rawResources:
               nets:
                 - 0.0.0.0/0
               ports:
-                - 443
+                - {{ $s3Port }}
