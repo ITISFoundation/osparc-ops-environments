@@ -1,17 +1,5 @@
 # https://github.com/rustfs/rustfs/blob/1.1.0/helm/rustfs/values.yaml
 
-{{- $nodeSelector := dict "node-role.kubernetes.io/ops" "" }}
-
-initialBucketNames: {{ requiredEnv "RUSTFS_INITIAL_BUCKET_NAMES" | splitList "," | toJson }}
-nodeSelector:
-  {{- toYaml $nodeSelector | nindent 2 }}
-
-createBucket:
-  image:
-    repository: docker.io/amazon/aws-cli
-    tag: "2.38.2"
-    digest: "sha256:5d39fd52f236ed01c5c25fba66c9aebcfc6cbb88e7bb1b727c5fe1f150540597"
-
 rustfs:
   fullnameOverride: {{ .Release.Name }}
 
@@ -48,7 +36,7 @@ rustfs:
     enabled: false
 
   nodeSelector:
-    {{- toYaml $nodeSelector | nindent 4 }}
+    node-role.kubernetes.io/ops: ""
 
   podSecurityContext:
     runAsNonRoot: true

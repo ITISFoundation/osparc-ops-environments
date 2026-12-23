@@ -39,7 +39,7 @@ controllers:
         env:
           PORT: {{ $port | quote }}
           # filters the visible bucket list to the deployment's own bucket
-          BUCKET_NAME: {{ requiredEnv "S3MANAGER_S3_BUCKET_NAME" | quote }}
+          BUCKET_NAME: {{ env "S3MANAGER_S3_BUCKET_NAME" | quote }}
           # the app is proxy-stripped (sees "/"), ROOT_URL makes its generated links
           # carry the prefix back
           ROOT_URL: {{ trimPrefix "/" $pathPrefix | quote }}
