@@ -20,7 +20,7 @@ class Registry(TypedDict):
     URL: str
     Authentication: bool
     Username: str
-    Type: RegistryType
+    Type: int
 
 
 @retry
@@ -97,6 +97,30 @@ def create_authenticated_dockerhub_registry(
     return response.json()
 
 
+def update_authenticated_dockerhub_registry(
+    portainer_api_url: str,
+    auth_token: str,
+    registry: Registry,
+    dockerhub_username: str,
+    dockerhub_password: str,
+) -> None:
+    # https://app.swaggerhub.com/apis/portainer/portainer-ce/2.27.6#/registries/RegistryUpdate
+    response = requests.put(
+        f"{portainer_api_url}/registries/{registry['Id']}",
+        headers={"Authorization": " ".join(("Bearer", auth_token))},
+        json={
+            "name": registry["Name"],
+            "url": registry["URL"],
+            "authentication": True,
+            "username": dockerhub_username,
+            "password": dockerhub_password,
+            "type": RegistryType.DOCKER_HUB.value,
+        },
+        verify=False,
+    )
+    response.raise_for_status()
+
+
 def main():
     logger.info("Configuring Portainer registries...")
 
@@ -113,10 +137,16 @@ def main():
 
     registries = get_registries(portainer_api_url, portainer_jwt_token)
 
-    if not any(
-        r["Type"] == RegistryType.DOCKER_HUB.value and r["Authentication"] is True
-        for r in registries
-    ):
+    registry = next(
+        (
+            r
+            for r in registries
+            if r["Type"] == RegistryType.DOCKER_HUB.value
+            and r["Authentication"] is True
+        ),
+        None,
+    )
+    if registry is None:
         logging.info("Creating authenticated Docker Hub registry in Portainer...")
         create_authenticated_dockerhub_registry(
             portainer_api_url,
@@ -125,7 +155,14 @@ def main():
             dockerhub_password,
         )
     else:
-        logging.info("Portainer already has an authenticated Docker Hub registry.")
+        logging.info("Updating authenticated Docker Hub registry in Portainer...")
+        update_authenticated_dockerhub_registry(
+            portainer_api_url,
+            portainer_jwt_token,
+            registry,
+            dockerhub_username,
+            dockerhub_password,
+        )
 
     logging.info("Portainer registries configuration completed.")
 

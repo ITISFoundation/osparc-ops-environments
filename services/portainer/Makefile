@@ -10,11 +10,14 @@ IS_PORTAINER_SERVICE_RUNNING = $(shell docker service ls | grep portainer_portai
 #
 
 .PHONY: configure-portainer-registry
-configure-portainer-registry: venv $(VENV_BIN)/python $(WAIT_FOR_IT) ## Add registry to Portainer
+configure-portainer-registry: venv $(VENV_BIN)/python $(WAIT_FOR_IT) ## Configure the Docker Hub registry in Portainer
 	@$(MAKE) install REQUIREMENTS_FILE=./scripts/requirements.txt
 	@set -o allexport; source $(REPO_CONFIG_LOCATION); set +o allexport; \
 	$(WAIT_FOR_IT) http $$PORTAINER_URL --timeout=120s --interval=5s --expect-status-code 200 && \
 	$(VENV_BIN)/python ./scripts/configure_portainer_registry.py
+
+.PHONY: rotate-portainer-registry-credentials
+rotate-portainer-registry-credentials: configure-portainer-registry ## Refresh Portainer's Docker Hub credentials without redeploying
 
 #
 # Targets
