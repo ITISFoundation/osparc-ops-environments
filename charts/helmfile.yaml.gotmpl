@@ -29,6 +29,8 @@ repositories:
     url: https://charts.jetstack.io
   - name: headlamp
     url: https://kubernetes-sigs.github.io/headlamp/
+  - name: rustfs
+    url: https://charts.rustfs.com
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}
   - name: aws-ebs-csi-driver
     url: https://kubernetes-sigs.github.io/aws-ebs-csi-driver
