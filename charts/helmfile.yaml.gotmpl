@@ -329,7 +329,6 @@ releases:
       - ./redis-commander/values.common.yaml.gotmpl
 
 {{- if (.Values | get "rustfs.enabled" false) }}
-  # only deployed locally: on-premise and cloud deployments bring their own S3
   - name: rustfs
     namespace: rustfs
     chart: ./rustfs
