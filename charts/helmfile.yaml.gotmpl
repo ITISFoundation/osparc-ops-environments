@@ -29,6 +29,10 @@ repositories:
     url: https://charts.jetstack.io
   - name: headlamp
     url: https://kubernetes-sigs.github.io/headlamp/
+{{- if (.Values | get "postgres.enabled" false) }}
+  - name: cloudnative-pg
+    url: https://cloudnative-pg.github.io/charts
+{{- end }}
 {{- if (.Values | get "rustfs.enabled" false) }}
   - name: rustfs
     url: https://charts.rustfs.com
@@ -405,6 +409,9 @@ releases:
     createNamespace: false
     needs:
       - {{ .Values.sharedOps.postgres.operatorNamespace }}/cloudnative-pg
+      {{- if (.Values | get "rustfs.enabled" false) }}
+      - rustfs/rustfs
+      {{- end }}
     hooks:
       - events:
           - presync

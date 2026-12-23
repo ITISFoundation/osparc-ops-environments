@@ -1,5 +1,7 @@
 # https://github.com/rustfs/rustfs/blob/1.1.0/helm/rustfs/values.yaml
 
+postgresNamespace: {{ .Values.sharedOps.postgres.namespace }}
+
 rustfs:
   fullnameOverride: {{ .Release.Name }}
 
