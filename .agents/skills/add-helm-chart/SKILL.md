@@ -14,9 +14,9 @@ description: Adds Kubernetes workloads as Helmfile releases under charts/. Use w
 
 2. **Add the release.** Read [charts/AGENTS.md](../../../charts/AGENTS.md), then
    adapt the reference layout and its entry in [Helmfile](../../../charts/helmfile.yaml.gotmpl).
-   Keep the files in `charts/<release-name>/`. In each deployment that renders
-   the release in CI, add non-secret test values for new `requiredEnv` variables
-   to its `repo.config`.
+   Keep the files in `charts/<release-name>/`. A wrapper chart's dependency
+   needs its repository under `repositories:`, or `helm dependency build` fails.
+   Update repo.config with new env variables in all deployments (./charts/.deployments).
 
 3. **Validate.** Use the deployment configuration and check commands from
    [Code static analysis](../../../.github/workflows/code_static_analysis.yml) and
