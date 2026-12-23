@@ -6,6 +6,9 @@ aws_ebs_csi_driver:
 topolvm:
   enabled: true
 
+rustfs:
+  enabled: true
+
 s3manager:
   enabled: true
 

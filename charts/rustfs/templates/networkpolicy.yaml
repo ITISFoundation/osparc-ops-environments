@@ -1,0 +1,25 @@
+# RustFS component communication:
+#   - s3manager -> rustfs S3 API
+#
+# DNS egress is already allowed by the cluster-wide global policy shipped by
+# `security-hardening`. See charts/SECURITY.md.
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: rustfs-network-policy
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector: >-
+    app.simcore.io/name == "rustfs"
+    && app.simcore.io/part-of == "rustfs"
+  types:
+    - Ingress
+  ingress:
+    - action: Allow
+      protocol: TCP
+      source:
+        namespaceSelector: projectcalico.org/name == "s3manager"
+        selector: app.kubernetes.io/name == "s3manager"
+      destination:
+        ports:
+          - {{ .Values.rustfs.service.endpoint.port }}
