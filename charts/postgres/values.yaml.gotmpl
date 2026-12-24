@@ -6,6 +6,12 @@
 {{- fail "POSTGRES_PORT must be 5432: CloudNativePG does not allow changing the PostgreSQL port" }}
 {{- end }}
 
+{{- $instances := 1 }}
+{{- /* upstream HA alerts need 1 (critical) and 2 (warning) standbys and fire permanently below that */}}
+{{- $excludedHaRules := list }}
+{{- if lt $instances 2 }}{{ $excludedHaRules = append $excludedHaRules "CNPGClusterHACritical" }}{{ end }}
+{{- if lt $instances 3 }}{{ $excludedHaRules = append $excludedHaRules "CNPGClusterHAWarning" }}{{ end }}
+
 kubernetesApiServerPort: {{ requiredEnv "KUBERNETES_API_SERVER_PORT" }}
 postgresPort: {{ requiredEnv "POSTGRES_PORT" }}
 metricsNamespace: {{ .Values.sharedOps.victoriaMetrics.namespace }}
@@ -19,7 +25,7 @@ cluster:
     postgresql: "18"
 
   cluster:
-    instances: 1
+    instances: {{ $instances }}
     imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701"
 
     storage:
@@ -41,6 +47,8 @@ cluster:
 
     monitoring:
       enabled: true
+      prometheusRule:
+        excludeRules: {{ $excludedHaRules | toJson }}
 
   backups:
     enabled: true
