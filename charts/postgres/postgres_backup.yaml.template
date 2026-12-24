@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  generateName: ${POSTGRES_CLUSTER_NAME}-manual-
+  namespace: ${POSTGRES_NAMESPACE}
+spec:
+  cluster:
+    name: ${POSTGRES_CLUSTER_NAME}
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
