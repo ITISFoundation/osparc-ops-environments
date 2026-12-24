@@ -1,0 +1,18 @@
+{
+  "allowedUrls": [
+    "github.com",
+    "api.github.com",
+    "raw.githubusercontent.com",
+    "*.github.io",
+    "artifacthub.io",
+    "osv.dev",
+    "api.osv.dev",
+    "cert-manager.io",
+    "charts.jetstack.io",
+    "doc.traefik.io",
+    "docs.victoriametrics.com",
+    "grafana.com",
+    "headlamp.dev",
+    "opentelemetry.io"
+  ]
+}
