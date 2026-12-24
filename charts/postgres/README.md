@@ -6,20 +6,8 @@
 make --directory charts/postgres create-backup
 ```
 
-| variable | default |
-| --- | --- |
-| `POSTGRES_NAMESPACE` | `postgres` |
-| `POSTGRES_CLUSTER_NAME` | `postgres` |
-| `BACKUP_TIMEOUT_SECONDS` | `7200` |
-| `FORCE_CONFIRM` | `false` |
-
 Gotchas:
-- asks for confirmation and shows the kubectl context it runs against; skipped
-  with `FORCE_CONFIRM=true`
-- fails right away if the namespace or cluster does not exist; the cluster
-  name is `fullnameOverride` in `values.yaml.gotmpl`
-- prints the backup status every 30 seconds and fails right away if the
-  backup fails
+- runs against postgres running on kubernetes cluster that kubectl points at
 - backups do not include the Kubernetes secrets of the PostgreSQL users
 
 Sources:
