@@ -1,7 +1,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Backup
 metadata:
-  generateName: ${POSTGRES_CLUSTER_NAME}-manual-
+  generateName: ${POSTGRES_CLUSTER_NAME}-ondemand-
   namespace: ${POSTGRES_NAMESPACE}
 spec:
   cluster:

@@ -54,8 +54,8 @@ wait-for-backup: guard-valid-BACKUP_NAME
 # Artifacts
 #
 
-.PHONY: postgres_backup.yaml
-postgres_backup.yaml: postgres_backup.yaml.template
+.PHONY: on_demand_backup.yaml
+on_demand_backup.yaml: on_demand_backup.yaml.template
 	@POSTGRES_NAMESPACE=$(POSTGRES_NAMESPACE) POSTGRES_CLUSTER_NAME=$(POSTGRES_CLUSTER_NAME) \
 	envsubst < $< > $@
 
@@ -65,10 +65,10 @@ postgres_backup.yaml: postgres_backup.yaml.template
 
 .PHONY: create-backup
 create-backup: guard-valid-POSTGRES_CLUSTER_NAME \
-			   postgres_backup.yaml \
+			   on_demand_backup.yaml \
 			   guard-optional-bool-FORCE_CONFIRM
-create-backup: ## Create backup of the Postgres cluster
+create-backup: ## Create backup
 	@kubecontext=$$(kubectl config current-context); \
 	$(call confirm_action,Create a postgres backup ('$$kubecontext' cluster)?,yes,$(FORCE_CONFIRM))
-	@backup=$$(kubectl create -f postgres_backup.yaml -o jsonpath='{.metadata.name}') && \
+	@backup=$$(kubectl create -f on_demand_backup.yaml -o jsonpath='{.metadata.name}') && \
 	$(MAKE) --no-print-directory wait-for-backup BACKUP_NAME=$$backup
