@@ -71,4 +71,5 @@ create-backup: ## Create backup
 	@kubecontext=$$(kubectl config current-context); \
 	$(call confirm_action,Create a postgres backup ('$$kubecontext' cluster)?,yes,$(FORCE_CONFIRM))
 	@backup=$$(kubectl create -f on_demand_backup.yaml -o jsonpath='{.metadata.name}') && \
-	$(MAKE) --no-print-directory wait-for-backup BACKUP_NAME=$$backup
+	$(MAKE) --no-print-directory wait-for-backup BACKUP_NAME=$$backup && \
+	kubectl get backups.postgresql.cnpg.io/$$backup --namespace $(POSTGRES_NAMESPACE) -o yaml
