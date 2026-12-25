@@ -9,7 +9,7 @@ remote_write:
       username: ${SERVICES_USER}
       password: ${SERVICES_PASSWORD}
     write_relabel_configs:
-      - target_label: cluster
+      - target_label: osparc_orchestrator
         replacement: docker_swarm
 
 scrape_configs:

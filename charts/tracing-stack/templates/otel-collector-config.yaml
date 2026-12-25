@@ -37,9 +37,9 @@ data:
             - attributes["http.target"] == "/metrics" and IsMatch(attributes["http.user_agent"], ".*Prometheus.*") == true
             - attributes["db.statement"] == "PING" and attributes["db.system"] == "redis"
             - IsMatch(attributes["db.statement"], "^SCAN[\\s?]*$") and attributes["db.system"] == "redis"
-      resource/kubernetes_cluster:
+      resource/kubernetes_orchestrator:
         attributes:
-          - key: cluster
+          - key: osparc_orchestrator
             value: kubernetes
             action: upsert
 
@@ -53,7 +53,7 @@ data:
       pipelines:
         traces:
           receivers: [otlp]
-          processors: [batch, filter/drop_healthcheck, resource/kubernetes_cluster]
+          processors: [batch, filter/drop_healthcheck, resource/kubernetes_orchestrator]
           exporters: [otlp_grpc]
       telemetry:
         metrics:
