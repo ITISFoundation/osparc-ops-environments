@@ -37,7 +37,7 @@ metrics_generator:
   registry:
     external_labels:
       source: tempo
-      cluster: {{ MACHINE_FQDN }}
+      osparc_cluster: {{ MACHINE_FQDN }}
   storage:
     path: /var/tempo/generator/wal
     remote_write:
