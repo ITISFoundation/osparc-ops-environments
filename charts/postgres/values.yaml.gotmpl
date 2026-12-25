@@ -57,6 +57,7 @@ cluster:
       name: barman-cloud.cloudnative-pg.io
     endpointURL: {{ requiredEnv "POSTGRES_BACKUP_S3_ENDPOINT" | quote }}
     destinationPath: "s3://{{ requiredEnv "POSTGRES_BACKUP_S3_BUCKET_NAME" }}/"
+    retentionPolicy: "30d"
     s3:
       accessKey: {{ requiredEnv "POSTGRES_BACKUP_S3_ACCESS_KEY" | quote }}
       secretKey: {{ requiredEnv "POSTGRES_BACKUP_S3_SECRET_KEY" | quote }}
