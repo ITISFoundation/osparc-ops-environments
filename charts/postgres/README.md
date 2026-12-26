@@ -19,7 +19,7 @@ Sources:
 The `postgres` release is restored by recreating its cluster in recovery mode:
 
 1. stop the clients writing to the database
-2. add the recovery values below to `values.yaml.gotmpl`
+2. merge the recovery values below into the `cluster:` block of `values.yaml.gotmpl`
 3. delete the cluster: `kubectl delete clusters.postgresql.cnpg.io postgres --namespace postgres`
 4. `make --directory charts helmfile-diff RELEASE=postgres`, then `helmfile-apply`
 5. once the cluster is ready, check the data and run `create-backup`
@@ -41,6 +41,8 @@ cluster:
         barmanObjectName: postgres-backups
     objectStore:
       create: false
+    secret:
+      create: false # the existing ObjectStore carries the credentials
     # pitrTarget:
     #   time: "2026-12-25T10:30:36Z"
 ```
@@ -58,14 +60,19 @@ Gotchas:
 - `helmfile-destroy` deletes the whole `postgres` namespace; delete only the cluster
 - every restore writes to a new `serverName` (`postgres-2`, `postgres-3`, ...):
   the archive it reads from must stay untouched
-- the source is set by `recovery.clusterName`; `serverName` under
-  `recovery.pluginConfiguration.parameters` is ignored by the chart
+- `recovery.clusterName` is the `serverName` the current cluster writes to
+  (`postgres` before the first restore); the chart ignores `serverName` under
+  `recovery.pluginConfiguration.parameters`
 - keep the recovery values after the restore; they only act when the cluster
-  is created
+  is created. A cluster created without them writes to the used `serverName`
+  `postgres`, where WAL archiving fails with `Expected empty archive`, so it
+  takes no backups
 - restoring from a `Backup` resource (`recovery.method: backup`) does not work
   with backups taken by the plugin
 - the PostgreSQL major version must match the backup
-- the Kubernetes secrets of the PostgreSQL users are not restored
+- deleting the cluster deletes its generated secrets (`postgres-app`,
+  `postgres-superuser`); the restore recreates them with new passwords, so
+  clients must read the new `postgres-app`
 - the 30-day retention only cleans the current `serverName`; delete old ones by hand
 
 Sources:
