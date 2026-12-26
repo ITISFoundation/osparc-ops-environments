@@ -1,0 +1,25 @@
+# Chart values for `make restore`: recreate the cluster from the archive
+# RESTORE_FROM_SERVER_NAME and archive into the new RESTORE_TO_SERVER_NAME, as the
+# backup plugin refuses to archive into a used one. They only act when the cluster
+# is created.
+cluster:
+  mode: recovery
+  recovery:
+    method: plugin
+    clusterName: ${RESTORE_FROM_SERVER_NAME}
+    pluginConfiguration:
+      name: barman-cloud.cloudnative-pg.io
+      parameters:
+        barmanObjectName: ${POSTGRES_CLUSTER_NAME}-backups
+    objectStore:
+      create: false
+    secret:
+      create: false # the existing ObjectStore carries the credentials
+    pitrTarget:
+      time: "${RESTORE_TIME}" # empty restores the latest state
+
+  cluster:
+    plugins:
+      - name: barman-cloud.cloudnative-pg.io
+        parameters:
+          serverName: ${RESTORE_TO_SERVER_NAME}

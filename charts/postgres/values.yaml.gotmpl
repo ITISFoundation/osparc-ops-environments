@@ -18,8 +18,14 @@ metricsNamespace: {{ .Values.sharedOps.victoriaMetrics.namespace }}
 operatorNamespace: {{ .Values.sharedOps.postgres.operatorNamespace }}
 backupS3Port: {{ $s3Endpoint.host | splitList ":" | rest | first | default (eq $s3Endpoint.scheme "http" | ternary 80 443) }}
 
+{{- $clusterName := "postgres" }}
+{{- /* every restore archives under a new serverName (the plugin refuses a used one, see
+   manual-operations/values.restore.yaml.template); deploys keep the one the running cluster has */}}
+{{- $serverNameCommand := printf "kubectl get clusters.postgresql.cnpg.io %s --namespace %s --ignore-not-found -o jsonpath='{.spec.plugins[?(@.name==\"barman-cloud.cloudnative-pg.io\")].parameters.serverName}' 2>/dev/null || true" $clusterName .Values.sharedOps.postgres.namespace }}
+{{- $serverName := exec "sh" (list "-c" $serverNameCommand) | trim | default $clusterName }}
+
 cluster:
-  fullnameOverride: postgres
+  fullnameOverride: {{ $clusterName }}
 
   version:
     postgresql: "18"
@@ -27,6 +33,11 @@ cluster:
   cluster:
     instances: {{ $instances }}
     imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701"
+
+    plugins:
+      - name: barman-cloud.cloudnative-pg.io
+        parameters:
+          serverName: {{ $serverName }}
 
     storage:
       size: 100Gi
