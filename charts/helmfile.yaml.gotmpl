@@ -29,6 +29,10 @@ repositories:
     url: https://charts.jetstack.io
   - name: headlamp
     url: https://kubernetes-sigs.github.io/headlamp/
+{{- if (.Values | get "rustfs.enabled" false) }}
+  - name: rustfs
+    url: https://charts.rustfs.com
+{{- end }}
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}
   - name: aws-ebs-csi-driver
     url: https://kubernetes-sigs.github.io/aws-ebs-csi-driver
@@ -351,6 +355,26 @@ releases:
       - ./metabase/values.common.yaml.gotmpl
 {{- end }}
 
+{{- if (.Values | get "rustfs.enabled" false) }}
+  - name: rustfs
+    namespace: rustfs
+    chart: ./rustfs
+    createNamespace: false
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./rustfs/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./rustfs/namespace.yaml"]
+    values:
+      - ./rustfs/values.yaml.gotmpl
+{{- end }}
+
 {{- if (.Values | get "s3manager.enabled" false) }}
   # only deployed on-premise: it browses the self-hosted storage buckets
   - name: s3manager
@@ -360,6 +384,9 @@ releases:
     createNamespace: false
     needs:
       - {{ .Values.sharedOps.traefik.namespace }}/traefik
+      {{- if (.Values | get "rustfs.enabled" false) }}
+      - rustfs/rustfs
+      {{- end }}
     hooks:
       - events:
           - presync

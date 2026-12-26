@@ -691,7 +691,7 @@ services:
       labels:
         - traefik.enable=true
         - traefik.swarm.network=${PUBLIC_NETWORK}
-        - traefik.tcp.services.${PREFIX_STACK_NAME}_redis.loadBalancer.server.port=${REDIS_PORT}
+        - traefik.tcp.services.${PREFIX_STACK_NAME}_redis.loadBalancer.server.port=6379
         - traefik.tcp.routers.${PREFIX_STACK_NAME}_redis.service=${PREFIX_STACK_NAME}_redis
         - traefik.tcp.routers.${PREFIX_STACK_NAME}_redis.entrypoints=redis
         - traefik.tcp.routers.${PREFIX_STACK_NAME}_redis.tls=false

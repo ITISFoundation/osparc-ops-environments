@@ -1,0 +1,6 @@
+dependencies:
+- name: rustfs
+  repository: https://charts.rustfs.com
+  version: 1.1.0
+digest: sha256:657ad7a08f7fa72ea3b470080befa0b9aa924124f9b8d80a150f0f7977d083a2
+generated: "2026-12-23T12:59:55.13422567Z"
