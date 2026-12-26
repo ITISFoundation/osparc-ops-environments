@@ -1,7 +1,17 @@
 # https://github.com/rustfs/rustfs/blob/1.1.0/helm/rustfs/values.yaml
 
+{{- if ne (requiredEnv "RUSTFS_PORT") "9000" }}
+{{- fail "RUSTFS_PORT must be 9000: the rustfs chart hardcodes it for the listener and liveness probe" }}
+{{- end }}
+
+postgresNamespace: {{ .Values.sharedOps.postgres.namespace }}
+
 rustfs:
   fullnameOverride: {{ .Release.Name }}
+
+  service:
+    endpoint:
+      port: {{ requiredEnv "RUSTFS_PORT" }}
 
   mode:
     standalone:

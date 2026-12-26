@@ -1,0 +1,78 @@
+# PostgreSQL instance communication:
+#   - clients, replicas -> postgres
+#   - operator -> instance manager (status endpoint)
+#   - vmagent -> postgres exporter metrics
+#   - instance manager -> kube-apiserver
+#   - barman-cloud sidecar -> S3 (WAL archive, base backups)
+#
+# DNS egress is already allowed by the cluster-wide global policy shipped by
+# `security-hardening`. See charts/SECURITY.md.
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: postgres-network-policy
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector: has(cnpg.io/cluster)
+  types:
+    - Ingress
+    - Egress
+  ingress:
+    # TCP: clients, replicas -> postgres
+    - action: Allow
+      protocol: TCP
+      source:
+        nets:
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+      destination:
+        ports:
+          - {{ .Values.postgresPort }}
+    # TCP: operator -> instance manager
+    - action: Allow
+      protocol: TCP
+      source:
+        namespaceSelector: 'kubernetes.io/metadata.name == "{{ .Values.operatorNamespace }}"'
+        selector: app.kubernetes.io/name == "cloudnative-pg"
+      destination:
+        ports:
+          - status
+    # TCP: vmagent -> postgres exporter metrics
+    - action: Allow
+      protocol: TCP
+      source:
+        namespaceSelector: 'kubernetes.io/metadata.name == "{{ .Values.metricsNamespace }}"'
+        selector: >-
+          app.simcore.io/name == "vmagent"
+          && app.simcore.io/part-of == "{{ .Values.metricsNamespace }}"
+      destination:
+        ports:
+          - metrics
+  egress:
+    # TCP: instance manager -> Kubernetes API server
+    - action: Allow
+      protocol: TCP
+      destination:
+        nets:
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+        ports:
+          - {{ .Values.kubernetesApiServerPort }}
+    # TCP: replicas -> primary
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: has(cnpg.io/cluster)
+        ports:
+          - {{ .Values.postgresPort }}
+    # TCP: barman-cloud sidecar -> S3. The endpoint may live outside the
+    # cluster networks.
+    - action: Allow
+      protocol: TCP
+      destination:
+        nets:
+          - 0.0.0.0/0
+        ports:
+          - {{ .Values.backupS3Port }}

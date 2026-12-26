@@ -1,0 +1,20 @@
+apiVersion: v2
+name: cloudnative-pg
+description: >-
+  Wrapper around the upstream CloudNativePG operator and its Barman Cloud
+  backup plugin. Adds NetworkPolicy and defaults aligned with charts/SECURITY.md.
+
+type: application
+
+version: 0.0.1 # unused
+
+appVersion: 0.0.1 # unused
+
+dependencies:
+  - name: cloudnative-pg
+    version: 0.30.0
+    repository: "https://cloudnative-pg.github.io/charts"
+  # must run in the operator's namespace
+  - name: plugin-barman-cloud
+    version: 0.9.0
+    repository: "https://cloudnative-pg.github.io/charts"

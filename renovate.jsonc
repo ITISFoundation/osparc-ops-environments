@@ -16,6 +16,16 @@
         "repository: (?<depName>\\S+)\\n\\s+tag: \"(?<currentValue>[^\"]+)\"\\n\\s+digest: \"(?<currentDigest>[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex", // exception. avoid using custom regex unless absolutely necessary
+      "description": "Manage the PostgreSQL image of the CloudNativePG cluster chart",
+      "managerFilePatterns": ["/^charts/postgres/values\\.yaml\\.gotmpl$/"],
+      "matchStrings": [
+        "imageName: \"(?<depName>[^:\"]+):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<compatibility>.+)$"
     }
   ],
   "packageRules": [

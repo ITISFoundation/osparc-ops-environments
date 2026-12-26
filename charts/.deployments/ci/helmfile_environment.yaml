@@ -15,3 +15,6 @@ s3manager:
 grafana:
   extra_values_files:
     - ./grafana/values.aws.yaml.gotmpl
+
+postgres:
+  enabled: true

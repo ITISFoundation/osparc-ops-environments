@@ -1,0 +1,16 @@
+apiVersion: v2
+name: postgres
+description: >-
+  Wrapper around the upstream CloudNativePG cluster chart.
+  Adds NetworkPolicy and defaults aligned with charts/SECURITY.md.
+
+type: application
+
+version: 0.0.1 # unused
+
+appVersion: 0.0.1 # unused
+
+dependencies:
+  - name: cluster
+    version: 0.9.0
+    repository: "https://cloudnative-pg.github.io/charts"

@@ -1,0 +1,100 @@
+# https://github.com/cloudnative-pg/charts/blob/cluster-v0.9.0/charts/cluster/values.yaml
+
+{{- $s3Endpoint := urlParse (requiredEnv "POSTGRES_BACKUP_S3_ENDPOINT") }}
+
+{{- if ne (requiredEnv "POSTGRES_PORT") "5432" }}
+{{- fail "POSTGRES_PORT must be 5432: CloudNativePG does not allow changing the PostgreSQL port" }}
+{{- end }}
+
+{{- $instances := 1 }}
+{{- /* upstream HA alerts need 1 (critical) and 2 (warning) standbys and fire permanently below that */}}
+{{- $excludedHaRules := list }}
+{{- if lt $instances 2 }}{{ $excludedHaRules = append $excludedHaRules "CNPGClusterHACritical" }}{{ end }}
+{{- if lt $instances 3 }}{{ $excludedHaRules = append $excludedHaRules "CNPGClusterHAWarning" }}{{ end }}
+
+kubernetesApiServerPort: {{ requiredEnv "KUBERNETES_API_SERVER_PORT" }}
+postgresPort: {{ requiredEnv "POSTGRES_PORT" }}
+metricsNamespace: {{ .Values.sharedOps.victoriaMetrics.namespace }}
+operatorNamespace: {{ .Values.sharedOps.postgres.operatorNamespace }}
+backupS3Port: {{ $s3Endpoint.host | splitList ":" | rest | first | default (eq $s3Endpoint.scheme "http" | ternary 80 443) }}
+
+{{- $clusterName := "postgres" }}
+{{- /* every restore archives under a new serverName (the plugin refuses a used one, see
+   manual-operations/values.restore.yaml.template); deploys keep the one the running cluster has */}}
+{{- $serverNameCommand := printf "kubectl get clusters.postgresql.cnpg.io %s --namespace %s --ignore-not-found -o jsonpath='{.spec.plugins[?(@.name==\"barman-cloud.cloudnative-pg.io\")].parameters.serverName}' 2>/dev/null || true" $clusterName .Values.sharedOps.postgres.namespace }}
+{{- $serverName := exec "sh" (list "-c" $serverNameCommand) | trim | default $clusterName }}
+
+cluster:
+  fullnameOverride: {{ $clusterName }}
+
+  version:
+    postgresql: "18"
+
+  cluster:
+    instances: {{ $instances }}
+    imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701"
+
+    plugins:
+      - name: barman-cloud.cloudnative-pg.io
+        parameters:
+          serverName: {{ $serverName }}
+
+    storage:
+      size: 100Gi
+      storageClass: {{ requiredEnv "KUBERNETES_CRITICAL_STORAGE_CLASS_NAME" }}
+
+    affinity:
+      nodeSelector:
+        node-role.kubernetes.io/ops: ""
+      topologyKey: kubernetes.io/hostname
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1Gi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+
+    monitoring:
+      enabled: true
+      prometheusRule:
+        excludeRules: {{ $excludedHaRules | toJson }}
+
+  backups:
+    enabled: true
+    method: plugin
+    pluginConfiguration:
+      name: barman-cloud.cloudnative-pg.io
+    endpointURL: {{ requiredEnv "POSTGRES_BACKUP_S3_ENDPOINT" | quote }}
+    destinationPath: "s3://{{ requiredEnv "POSTGRES_BACKUP_S3_BUCKET_NAME" }}/"
+    retentionPolicy: "30d"
+    s3:
+      accessKey: {{ requiredEnv "POSTGRES_BACKUP_S3_ACCESS_KEY" | quote }}
+      secretKey: {{ requiredEnv "POSTGRES_BACKUP_S3_SECRET_KEY" | quote }}
+    # server-side encryption needs a KMS on self-hosted S3 (Ceph RGW, MinIO, RustFS)
+    wal:
+      encryption: ""
+    data:
+      encryption: ""
+    instanceSidecarConfiguration:
+      # self-hosted S3 rejects the checksum headers newer AWS SDKs send by default
+      env:
+        - name: AWS_REQUEST_CHECKSUM_CALCULATION
+          value: when_required
+        - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+          value: when_required
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+    scheduledBackups:
+      - name: daily-backup
+        schedule: "0 0 5 * * *" # UTC
+        backupOwnerReference: self
+        method: plugin
+        pluginConfiguration:
+          name: barman-cloud.cloudnative-pg.io

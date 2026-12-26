@@ -22,11 +22,17 @@ HELMFILE_EXTRA_ARGS ?=
 # Shortcut for the common case `--selector name=<release>`.
 # Example: make helmfile-diff RELEASE=traefik
 RELEASE ?=
+# Strip a trailing `/` so shell completion of the chart directory can be used (RELEASE=traefik/)
+override RELEASE := $(patsubst %/,%,$(strip $(RELEASE)))
 ifneq ($(strip $(RELEASE)),)
 override HELMFILE_EXTRA_ARGS += --selector 'name=$(RELEASE)'
 endif
 
 HELMFILE := $(HELM_DIFF_ENV) helmfile $(HELMFILE_EXTRA_ARGS)
+
+# Arguments of the helmfile subcommand, e.g. additional value files.
+# Example: make helmfile-sync RELEASE=postgres HELMFILE_COMMAND_ARGS='--values /path/values.yaml'
+HELMFILE_COMMAND_ARGS ?=
 
 TRIVY_TEMPLATES_DIR ?= /tmp/rendered-helm-templates
 
@@ -39,7 +45,7 @@ TRIVY_TEMPLATES_DIR ?= /tmp/rendered-helm-templates
 			 helmfile_environment.deployment.yaml \
 			 helmfile_environment.shared_ops.yaml
 	set -a; source $(REPO_CONFIG_LOCATION); set +a; \
-	$(HELMFILE) --file helmfile.yaml.gotmpl $* --environment default
+	$(HELMFILE) --file helmfile.yaml.gotmpl $* $(HELMFILE_COMMAND_ARGS) --environment default
 
 .PHONY: .confirm-action
 .confirm-action:
