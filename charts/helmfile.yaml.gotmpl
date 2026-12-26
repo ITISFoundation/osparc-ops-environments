@@ -425,6 +425,9 @@ releases:
         args: ["delete", "-f", "./postgres/namespace.yaml"]
     values:
       - ./postgres/values.yaml.gotmpl
+      {{- range (.Values | get "postgres.extra_values_files" list) }}
+      - {{ . }}
+      {{- end }}
 {{- end }}
 
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}

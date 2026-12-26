@@ -13,6 +13,8 @@ s3manager:
 
 postgres:
   enabled: true
+  extra_values_files:
+    - ./postgres/values.local.yaml.gotmpl
 
 security_hardening:
   extra_values_files:
