@@ -1,14 +1,31 @@
 # postgres
 
+Backups and restores require `envsubst` on `PATH`. Check that
+kubectl and `.config.location` refer to the same deployment.
+
 ## Backup
 
 ```bash
-make --directory charts/postgres create-backup
+make --directory charts/postgres create-manual-backup BACKUP_PURPOSE="before upgrading metabase"
+```
+
+The purpose is kept as the annotation `app.simcore.io/backup-purpose` on the
+`Backup` resource:
+
+```bash
+kubectl get backups.postgresql.cnpg.io --namespace postgres \
+  -o custom-columns='NAME:.metadata.name,PURPOSE:.metadata.annotations.app\.simcore\.io/backup-purpose'
 ```
 
 Gotchas:
 - runs against postgres running on kubernetes cluster that kubectl points at
 - backups do not include the Kubernetes secrets of the PostgreSQL users
+- backups can stay `started`/`pending` when WAL archiving fails; check
+  `kubectl describe clusters.postgresql.cnpg.io postgres --namespace postgres`
+  for `ContinuousArchiving` and the `plugin-barman-cloud` container logs of the
+  instance pod. `Expected empty archive` means the new cluster is trying to
+  write to an occupied WAL archive. Keep that archive for recovery and choose
+  an unused `POSTGRES_BACKUP_S3_PREFIX` for the new cluster.
 
 Sources:
 - https://cloudnative-pg.io/plugin-barman-cloud/docs/usage/#performing-a-base-backup
@@ -16,16 +33,35 @@ Sources:
 
 ## Restore
 
-Stop the clients writing to the database, then:
+`restore-backup` **deletes and recreates the entire PostgreSQL cluster**.
+Stop writers and pause automated deployments. For a planned restore to the
+latest state, verify that the last writes have reached the WAL archive.
+
+1. Identify the source in the backup bucket: `cluster-001/postgres/base/`
+   means `RESTORE_FROM_PREFIX=cluster-001`. Check the backup completion time;
+   a newer prefix alone does not prove that it contains a usable backup.
+2. Set `POSTGRES_BACKUP_S3_PREFIX` in the deployment's `repo.config` to a new,
+   empty prefix, e.g. `cluster-002`. Keep this change for subsequent deploys.
+   Do not apply it to the old cluster before restoring.
+3. Run **one** of the following commands:
 
 ```bash
-make --directory charts/postgres restore                                    # latest state
-make --directory charts/postgres restore RESTORE_TIME=2026-12-25T10:30:36Z  # point in time
+# latest state
+make --directory charts/postgres restore-backup RESTORE_FROM_PREFIX=cluster-001
+# point in time
+make --directory charts/postgres restore-backup RESTORE_FROM_PREFIX=cluster-001 \
+  RESTORE_TIME=2026-12-25T10:30:36Z
 ```
 
-It deletes the cluster, recreates it from the backups, waits until it is ready
-and archiving, and takes a base backup. It changes nothing in the kubernetes
-cluster besides the postgres release.
+Before confirmation the command checks that the prefixes differ and renders
+the release. It does not inspect S3. Verify that the source contains a
+completed base backup and the required WALs, and that the destination is
+empty. Otherwise recovery can fail after the cluster has been deleted.
+
+After the restore, verify the data and the new base backup before resuming
+writers and normal deployments. The first Helmfile diff removes recovery
+settings. The running database is not initialized again. Never roll the
+active prefix back to the source archive.
 
 Which backup is restored:
 
@@ -33,38 +69,18 @@ Which backup is restored:
 | --- | --- | --- |
 | unset | latest | latest archived WAL |
 | a time | latest completed before it | that time |
-| `stoppedAt` of a backup (printed by `create-backup`) | that backup | end of that backup |
-
-How it works: the backup plugin refuses to archive into a used `serverName`, so
-every restore writes to a new one (`postgres-<UTC timestamp>`) and reads from
-the previous one. `restore` syncs the release once with the extra values in
-`manual-operations/values.restore.yaml.template`. The running cluster carries
-its `serverName`; every deploy of the release reads it from there, so after a
-restore the normal helmfile workflow continues unchanged. The first
-`helmfile-diff` after a restore shows `bootstrap` going back from `recovery`
-to `initdb`; the operator ignores `bootstrap` on a running cluster.
 
 Gotchas:
-- runs against the kubernetes cluster that kubectl points at; deploys render
-  the `serverName` from that cluster too, so kubectl must point at the target
-- the base backup at the end is needed: the new `serverName` holds no base
+- use a timestamp with timezone; PITR needs WAL covering a transaction after it
+- the base backup at the end is needed: the new prefix holds no base
   backup until then, and the `ScheduledBackup` only backs up immediately when
   it is created, not when the cluster is
-- a time before the latest restore lives in an older `serverName`: pass it as
-  `RESTORE_FROM_SERVER_NAME` (bucket prefixes are the `serverName`s; the original is `postgres`)
-- without a running cluster (an interrupted `restore`, `helmfile-destroy`, a
-  rebuilt kubernetes cluster) `restore` stops and asks for `RESTORE_FROM_SERVER_NAME`: the newest
-  `postgres-<UTC timestamp>` prefix in the bucket (s3manager lists them), or
-  `postgres` if the cluster was never restored. An older prefix restores an
-  older state without any error. Until then a deployed cluster archives into a
-  used `serverName`, fails with `Expected empty archive` and takes no backups
-- a `RESTORE_FROM_SERVER_NAME` that is not in the bucket fails only after the cluster
-  is deleted; rerun with the right one
+- for an earlier generation, select the prefix that covers the requested time
 - deleting the cluster deletes its generated secrets (`postgres-app`,
   `postgres-superuser`); the restore recreates them with new passwords, so
   clients must read the new `postgres-app`
 - the PostgreSQL major version must match the backup
-- the 30-day retention only cleans the current `serverName`; delete old ones by hand
+- the 30-day retention applies to the active prefix; manage older generations separately
 - restoring from a `Backup` resource (`recovery.method: backup`) does not work
   with backups taken by the plugin
 

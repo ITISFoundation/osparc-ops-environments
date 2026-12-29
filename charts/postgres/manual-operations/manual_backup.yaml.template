@@ -1,8 +1,11 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Backup
 metadata:
-  generateName: ${POSTGRES_CLUSTER_NAME}-ondemand-
+  generateName: ${POSTGRES_CLUSTER_NAME}-manual-
   namespace: ${POSTGRES_NAMESPACE}
+  annotations:
+    app.simcore.io/backup-purpose: |-
+      ${BACKUP_PURPOSE}
 spec:
   cluster:
     name: ${POSTGRES_CLUSTER_NAME}
