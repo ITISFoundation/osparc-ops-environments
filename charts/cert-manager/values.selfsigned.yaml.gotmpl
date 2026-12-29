@@ -28,8 +28,8 @@ cert-manager:
           - Z43
       secretName: local-ca-secret
       privateKey:
-        algorithm: ECDSA
-        size: 256
+        algorithm: RSA
+        size: 4096
       issuerRef:
         name: selfsigned-issuer
         kind: ClusterIssuer

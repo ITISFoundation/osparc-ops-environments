@@ -1,0 +1,198 @@
+# https://ghcr.io/joeferner/redis-commander
+
+{{- $port := 8081 }}
+{{- $pathPrefix := "/redis" }}
+
+{{- $host := requiredEnv "REDIS_HOST" }}
+# a bad port only fails at runtime (CrashLoop, or a silently-blocked egress), so reject it here
+{{- $redisPortRaw := requiredEnv "REDIS_PORT" | trim }}
+{{- if or (not (regexMatch "^[0-9]+$" $redisPortRaw)) (lt (atoi $redisPortRaw) 1) (gt (atoi $redisPortRaw) 65535) }}
+{{- fail (printf "REDIS_PORT must be a decimal port in 1..65535, got %q" $redisPortRaw) }}
+{{- end }}
+{{- $redisPort := atoi $redisPortRaw }}
+{{- $password := requiredEnv "REDIS_PASSWORD" }}
+{{- $databases := requiredEnv "REDIS_DATABASES" | trim | trimAll "," | trim }}
+{{- if not $databases }}
+{{- fail "REDIS_DATABASES must not be empty" }}
+{{- end }}
+# REDIS_USER is optional (password-only auth) and REDIS_SECURE is often unset (means no
+# TLS), so read them with env (which yields "" when unset) rather than requiredEnv
+{{- $redisUser := env "REDIS_USER" | trim }}
+{{- $omitUsername := has (lower $redisUser) (list "" "null" "none") }}
+{{- $tls := has (lower (env "REDIS_SECURE" | trim)) (list "1" "true" "yes") }}
+{{- $connections := list }}
+{{- range $index, $label := splitList "," $databases }}
+{{- $labelTrimmed := trim $label }}
+{{- if $labelTrimmed }}
+{{- $connection := dict "label" $labelTrimmed "host" $host "port" $redisPort "password" $password "dbIndex" $index "tls" $tls }}
+{{- if not $omitUsername }}
+{{- $_ := set $connection "username" $redisUser }}
+{{- end }}
+{{- $connections = append $connections $connection }}
+{{- end }}
+{{- end }}
+
+controllers:
+  redis-commander:
+    replicas: 1
+    # start-first update: the replacement pod is added (readiness gates its traffic) and
+    # only then does the old one go, so a config/image change never blanks the service
+    strategy: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        # redis-commander's image USER is the numeric 10000 (a member of group root),
+        # so the uid must be pinned for kubelet to verify runAsNonRoot. Re-check on an
+        # image version bump.
+        runAsUser: 10000
+        runAsGroup: 0
+        seccompProfile:
+          type: RuntimeDefault
+      nodeSelector:
+        node-role.kubernetes.io/ops: ""
+    containers:
+      redis-commander:
+        image:
+          # explicit registry host: trivy config scans match the image ref literally,
+          # so the implicit docker.io form would trip KSV-0125
+          repository: ghcr.io/joeferner/redis-commander
+          tag: "1.0.0"
+          digest: "sha256:5c66e8f8bd640169f1adf9138d3ec5b6449a1553fcb25e0eeea6c6934b07e1bc"
+        env:
+          # the Traefik route matches PathPrefix(/redis) and does not strip it, so the
+          # app must itself serve under /redis (it also 301-redirects /redis to /redis/)
+          URL_PREFIX: {{ $pathPrefix | quote }}
+          # upstream's opt-in Kubernetes workaround: drain in-flight work on SIGTERM so a
+          # pod replacement is zero-downtime
+          K8S_SIGTERM: "1"
+        securityContext:
+          # the entrypoint copies /redis-commander/config to /tmp/redis-commander/config
+          # when that dir is read-only, so a read-only root fs works with the writable
+          # /tmp emptyDir below
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 192Mi
+        probes:
+          # routes are registered under URL_PREFIX, so the healthcheck lives at
+          # /redis/healthcheck (there is no route at /healthcheck); the chart renders
+          # no probes by default, so readiness/liveness are set explicitly
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: {{ printf "%s/healthcheck" $pathPrefix | quote }}
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: {{ printf "%s/healthcheck" $pathPrefix | quote }}
+                port: {{ $port }}
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 5
+service:
+  redis-commander:
+    ports:
+      http:
+        port: {{ $port }}
+        targetPort: {{ $port }}
+persistence:
+  tmp:
+    # writable scratch space: the entrypoint relocates its config here on a read-only root fs
+    type: emptyDir
+    sizeLimit: 1Gi
+    globalMounts:
+      - path: /tmp
+  connections:
+    # node-config loads local.json (NODE_ENV=production, NODE_APP_INSTANCE=docker); it
+    # carries per-connection passwords and TLS that env cannot express, so it is a Secret
+    type: secret
+    identifier: local-json
+    defaultMode: 0440
+    globalMounts:
+      - path: /redis-commander/config/local.json
+        subPath: local.json
+        readOnly: true
+secrets:
+  local-json:
+    forceRename: {{ .Release.Name }}-config
+    # connection changes only take effect on a restart, so keep the rendered secret in the
+    # pod-template checksum to trigger a rolling update when it changes
+    includeInChecksum: true
+    stringData:
+      local.json: |-
+        {{ dict "connections" $connections | toJson }}
+ingress:
+  redis-commander:
+    annotations:
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      # no stripPrefix / add-trailing-slash: the app is prefix-aware (URL_PREFIX) and its
+      # SPA calls {urlPrefix}/api/v3/..., so stripping /redis would break those calls
+      traefik.ingress.kubernetes.io/router.middlewares: >-
+        {{ .Values.sharedOps.traefik.ipWhitelistMiddlewareRef }},
+        {{ .Values.sharedOps.traefik.basicAuthMiddlewareRef }}
+    hosts:
+      - host: {{ requiredEnv "K8S_MONITORING_FQDN" | quote }}
+        paths:
+          - path: {{ $pathPrefix }}
+            pathType: Prefix
+rawResources:
+  network-policy:
+    forceRename: {{ .Release.Name }}
+    manifest:
+      apiVersion: projectcalico.org/v3
+      kind: NetworkPolicy
+      metadata: {}
+      spec:
+        selector: >-
+          app.kubernetes.io/name == "{{ .Release.Name }}"
+          && app.kubernetes.io/instance == "{{ .Release.Name }}"
+        types:
+          - Ingress
+          - Egress
+        ingress:
+          # TCP: Traefik -> redis-commander UI
+          - action: Allow
+            protocol: TCP
+            source:
+              # traefik runs with hostNetwork; scope by private CIDRs, same
+              # approach as other charts in this repo.
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+            destination:
+              ports:
+                - {{ $port }}
+        egress:
+          # TCP: redis-commander -> redis.
+          # shortcut: private networks only, add CIDRs when a database lives elsewhere.
+          # DNS egress is globally excepted by the cluster.
+          - action: Allow
+            protocol: TCP
+            destination:
+              nets:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+              ports:
+                - {{ $redisPort }}

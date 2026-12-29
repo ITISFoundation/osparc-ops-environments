@@ -63,6 +63,29 @@ misconfigurations:
       narrowed.
 
   #
+  # rustfs
+  #
+  - id: AVD-KSV-0001
+    paths: &rustfsTestPod
+      - "rustfs/rustfs/charts/rustfs/templates/tests/test-connection.yaml"
+    statement: &rustfsTestPodStatement >
+      Upstream `helm test` pod without a security context and without a values
+      toggle. It runs only on `helm test`, never on sync, and the namespace
+      enforces PSA `restricted`, which would reject it.
+  - id: AVD-KSV-0012
+    paths: *rustfsTestPod
+    statement: *rustfsTestPodStatement
+  - id: AVD-KSV-0014
+    paths: *rustfsTestPod
+    statement: *rustfsTestPodStatement
+  - id: AVD-KSV-0104
+    paths: *rustfsTestPod
+    statement: *rustfsTestPodStatement
+  - id: AVD-KSV-0118
+    paths: *rustfsTestPod
+    statement: *rustfsTestPodStatement
+
+  #
   # traefik
   #
   - id: KSV-0024

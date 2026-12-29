@@ -99,9 +99,9 @@ spec:
       rules:
         - alert: DockerSwarmPrometheusRemoteWriteStalled
           expr: |
-            absent(prometheus_remote_storage_samples_total{cluster="docker_swarm"})
+            absent(prometheus_remote_storage_samples_total{osparc_orchestrator="docker_swarm"})
             or
-            sum(rate(prometheus_remote_storage_samples_total{cluster="docker_swarm"}[5m])) == 0
+            sum(rate(prometheus_remote_storage_samples_total{osparc_orchestrator="docker_swarm"}[5m])) == 0
           for: 15m
           labels:
             severity: warning

@@ -65,7 +65,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum by (handler, method, status_code) (\n  rate(grafana_http_request_duration_seconds_count{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n)",
+                        "expr": "sum by (handler, method, status_code) (\n  rate(grafana_http_request_duration_seconds_count{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])\n)",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -189,7 +189,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (cluster, namespace) (\n  rate(grafana_http_request_duration_seconds_count{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n)\n/ scalar(count(grafana_build_info{cluster=\"$cluster\", namespace=\"$namespace\"}))",
+                        "expr": "sum by (osparc_orchestrator, namespace) (\n  rate(grafana_http_request_duration_seconds_count{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])\n)\n/ scalar(count(grafana_build_info{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}))",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -218,7 +218,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(grafana_build_info{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "count(grafana_build_info{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -390,7 +390,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.95, sum(increase(grafana_datasource_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (le, datasource) > 0)",
+                        "expr": "histogram_quantile(0.95, sum(increase(grafana_datasource_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (le, datasource) > 0)",
                         "instant": false,
                         "legendFormat": "{{datasource}}",
                         "range": true
@@ -508,7 +508,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.99, sum(increase(grafana_datasource_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (le, datasource) > 0)",
+                        "expr": "histogram_quantile(0.99, sum(increase(grafana_datasource_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (le, datasource) > 0)",
                         "instant": false,
                         "legendFormat": "{{datasource}}",
                         "range": true
@@ -627,7 +627,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.99, sum by (le) (\r\n  rate(grafana_http_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\r\n))",
+                        "expr": "histogram_quantile(0.99, sum by (le) (\r\n  rate(grafana_http_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])\r\n))",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -656,7 +656,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.95, sum by (le) (\r\n  rate(grafana_http_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\r\n))\r\n",
+                        "expr": "histogram_quantile(0.95, sum by (le) (\r\n  rate(grafana_http_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])\r\n))\r\n",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -685,7 +685,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.5, sum by (le) (\r\n  rate(grafana_http_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\r\n))\r\n",
+                        "expr": "histogram_quantile(0.5, sum by (le) (\r\n  rate(grafana_http_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])\r\n))\r\n",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -822,7 +822,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(grafana_alerting_alerts{cluster=\"$cluster\", namespace=\"$namespace\"}) by (state)",
+                        "expr": "max(grafana_alerting_alerts{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (state)",
                         "interval": "",
                         "legendFormat": "{{state}}",
                         "range": true
@@ -969,7 +969,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(grafana_api_dashboard_get_milliseconds{cluster=\"$cluster\", namespace=\"$namespace\",quantile=\"0.5\"})",
+                        "expr": "sum(grafana_api_dashboard_get_milliseconds{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\",quantile=\"0.5\"})",
                         "legendFormat": "p50",
                         "range": true
                       },
@@ -994,7 +994,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(grafana_api_dashboard_get_milliseconds{cluster=\"$cluster\", namespace=\"$namespace\",quantile=\"0.9\"})",
+                        "expr": "sum(grafana_api_dashboard_get_milliseconds{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\",quantile=\"0.9\"})",
                         "legendFormat": "p90",
                         "range": true
                       },
@@ -1019,7 +1019,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(grafana_api_dashboard_get_milliseconds{cluster=\"$cluster\", namespace=\"$namespace\",quantile=\"0.99\"})",
+                        "expr": "sum(grafana_api_dashboard_get_milliseconds{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\",quantile=\"0.99\"})",
                         "legendFormat": "p99",
                         "range": true
                       },
@@ -1136,7 +1136,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_total_users{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_total_users{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "format": "time_series",
                         "intervalFactor": 2,
                         "range": true
@@ -1223,7 +1223,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_totals_admins{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_totals_admins{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "format": "time_series",
                         "intervalFactor": 2,
                         "range": true
@@ -1310,7 +1310,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_totals_dashboard{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_totals_dashboard{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "format": "time_series",
                         "intervalFactor": 2,
                         "range": true
@@ -1397,7 +1397,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_totals_folder{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_totals_folder{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "format": "time_series",
                         "intervalFactor": 2,
                         "range": true
@@ -1485,7 +1485,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_totals_active_admins{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_totals_active_admins{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "instant": false,
                         "legendFormat": "Active Admins",
                         "range": true
@@ -1511,7 +1511,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_totals_active_editors{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_totals_active_editors{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "format": "time_series",
                         "intervalFactor": 2,
                         "legendFormat": "Active Editors",
@@ -1538,7 +1538,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_totals_active_viewers{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_totals_active_viewers{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "instant": false,
                         "legendFormat": "Active Viewers",
                         "range": true
@@ -1626,7 +1626,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_total_service_accounts{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_total_service_accounts{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "format": "time_series",
                         "intervalFactor": 2,
                         "legendFormat": "Service Accounts",
@@ -1653,7 +1653,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(grafana_stat_total_service_account_tokens{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_total_service_account_tokens{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "format": "time_series",
                         "intervalFactor": 2,
                         "legendFormat": "Tokens",
@@ -1741,7 +1741,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(grafana_alerting_scheduler_behind_seconds{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
+                        "expr": "sum(grafana_alerting_scheduler_behind_seconds{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (pod)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -1861,7 +1861,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.99, sum by (le) (\n  grafana_alerting_notification_latency_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}\n))",
+                        "expr": "histogram_quantile(0.99, sum by (le) (\n  grafana_alerting_notification_latency_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}\n))",
                         "instant": false,
                         "legendFormat": "p99",
                         "range": true
@@ -1887,7 +1887,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.95, sum by (le) (\n  grafana_alerting_notification_latency_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}\n))",
+                        "expr": "histogram_quantile(0.95, sum by (le) (\n  grafana_alerting_notification_latency_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}\n))",
                         "instant": false,
                         "legendFormat": "p95",
                         "range": true
@@ -1913,7 +1913,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.5, sum by (le) (\n  grafana_alerting_notification_latency_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}\n))",
+                        "expr": "histogram_quantile(0.5, sum by (le) (\n  grafana_alerting_notification_latency_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}\n))",
                         "instant": false,
                         "legendFormat": "p50",
                         "range": true
@@ -2032,7 +2032,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.95, sum(rate(grafana_alerting_state_full_sync_duration_seconds_bucket{cluster=\"$cluster\",namespace=\"$namespace\"}[$__rate_interval])) by (le))",
+                        "expr": "histogram_quantile(0.95, sum(rate(grafana_alerting_state_full_sync_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"}[$__rate_interval])) by (le))",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -2153,7 +2153,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.99, sum(increase(grafana_alerting_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"} [5m])) by (le))",
+                        "expr": "histogram_quantile(0.99, sum(increase(grafana_alerting_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"} [5m])) by (le))",
                         "format": "time_series",
                         "interval": "",
                         "legendFormat": "p99",
@@ -2181,7 +2181,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.95, sum(increase(grafana_alerting_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"} [5m])) by (le))",
+                        "expr": "histogram_quantile(0.95, sum(increase(grafana_alerting_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"} [5m])) by (le))",
                         "format": "time_series",
                         "interval": "",
                         "legendFormat": "p95",
@@ -2209,7 +2209,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.5, sum(increase(grafana_alerting_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"} [5m])) by (le))",
+                        "expr": "histogram_quantile(0.5, sum(increase(grafana_alerting_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"} [5m])) by (le))",
                         "format": "time_series",
                         "interval": "",
                         "legendFormat": "p50",
@@ -2331,7 +2331,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max(grafana_alerting_alerts{cluster=\"$cluster\", namespace=\"$namespace\"}) by (state)",
+                        "expr": "max(grafana_alerting_alerts{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (state)",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -2443,7 +2443,7 @@
                       },
                       "spec": {
                         "exemplar": true,
-                        "expr": "sum(go_goroutines{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
+                        "expr": "sum(go_goroutines{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (pod)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -2563,7 +2563,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(grafana_alerting_rule_evaluations_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))\n \n - \n \n sum(rate(grafana_alerting_rule_evaluation_failures_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(grafana_alerting_rule_evaluations_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval]))\n \n - \n \n sum(rate(grafana_alerting_rule_evaluation_failures_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval]))",
                         "interval": "1m",
                         "legendFormat": "success",
                         "range": true
@@ -2589,7 +2589,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": " sum(rate(grafana_alerting_rule_evaluation_failures_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": " sum(rate(grafana_alerting_rule_evaluation_failures_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval]))",
                         "interval": "1m",
                         "legendFormat": "failed",
                         "range": true
@@ -2709,7 +2709,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(rate(grafana_alerting_rule_evaluations_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
+                        "expr": "sum(rate(grafana_alerting_rule_evaluations_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
                         "format": "time_series",
                         "interval": "1m",
                         "legendFormat": "{{pod}}",
@@ -2830,7 +2830,7 @@
                       },
                       "spec": {
                         "exemplar": true,
-                        "expr": "max(grafana_stat_totals_annotations{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_totals_annotations{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "interval": "",
                         "legendFormat": "Annotations"
                       },
@@ -2950,7 +2950,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(increase(go_gc_duration_seconds_count{cluster=\"$cluster\", namespace=\"$namespace\"}[1m])) by (pod)",
+                        "expr": "sum(increase(go_gc_duration_seconds_count{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[1m])) by (pod)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -3071,7 +3071,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(increase(go_gc_duration_seconds_sum{cluster=\"$cluster\", namespace=\"$namespace\"}[1m])) by (pod)",
+                        "expr": "sum(increase(go_gc_duration_seconds_sum{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[1m])) by (pod)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -3192,7 +3192,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(irate(container_cpu_usage_seconds_total{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\"}[$__rate_interval])) by (pod)",
+                        "expr": "sum(irate(container_cpu_usage_seconds_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", container!=\"\"}[$__rate_interval])) by (pod)",
                         "interval": "",
                         "legendFormat": "{{pod}}",
                         "range": true
@@ -3219,7 +3219,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(kube_pod_container_resource_requests{cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"})  ",
+                        "expr": "max(kube_pod_container_resource_requests{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", resource=\"cpu\"})  ",
                         "interval": "",
                         "legendFormat": "Requests",
                         "range": true
@@ -3246,7 +3246,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(kube_pod_container_resource_limits{cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"})  ",
+                        "expr": "max(kube_pod_container_resource_limits{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", resource=\"cpu\"})  ",
                         "interval": "",
                         "legendFormat": "Limits",
                         "range": true
@@ -3273,7 +3273,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(irate(container_cpu_cfs_throttled_seconds_total{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\"}[$__rate_interval])) by (pod, container)",
+                        "expr": "sum(irate(container_cpu_cfs_throttled_seconds_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", container!=\"\"}[$__rate_interval])) by (pod, container)",
                         "interval": "",
                         "legendFormat": "throttling - {{pod}}/{{container}}",
                         "range": true
@@ -3480,7 +3480,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\"}) by (pod)",
+                        "expr": "max(container_memory_working_set_bytes{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", container!=\"\"}) by (pod)",
                         "interval": "",
                         "intervalFactor": 1,
                         "legendFormat": "{{pod}}",
@@ -3508,7 +3508,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(kube_pod_container_resource_requests{cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"})",
+                        "expr": "max(kube_pod_container_resource_requests{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", resource=\"memory\"})",
                         "interval": "",
                         "legendFormat": "Requests",
                         "range": true
@@ -3535,7 +3535,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(kube_pod_container_resource_limits{cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"})",
+                        "expr": "max(kube_pod_container_resource_limits{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", resource=\"memory\"})",
                         "interval": "",
                         "legendFormat": "Limits",
                         "range": true
@@ -3561,7 +3561,7 @@
                       },
                       "spec": {
                         "exemplar": true,
-                        "expr": "sum(process_resident_memory_bytes{cluster=\"$cluster\", namespace=\"$namespace\", container=\"grafana\"}) by (pod)",
+                        "expr": "sum(process_resident_memory_bytes{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", container=\"grafana\"}) by (pod)",
                         "interval": "",
                         "legendFormat": "Grafana resident - {{pod}}"
                       },
@@ -3586,7 +3586,7 @@
                       },
                       "spec": {
                         "exemplar": true,
-                        "expr": "sum(go_memstats_heap_alloc_bytes{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
+                        "expr": "sum(go_memstats_heap_alloc_bytes{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (pod)",
                         "interval": "",
                         "legendFormat": "Go heap - {{pod}}"
                       },
@@ -3755,7 +3755,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(grafana_plugin_build_info{cluster=\"$cluster\", namespace=\"$namespace\"}) by (plugin_id, plugin_type, version, signature_status)",
+                        "expr": "count(grafana_plugin_build_info{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (plugin_id, plugin_type, version, signature_status)",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -3909,7 +3909,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(grafana_build_info{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod, revision, version, goversion, branch)",
+                        "expr": "count(grafana_build_info{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (pod, revision, version, goversion, branch)",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -4099,7 +4099,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "histogram_quantile(0.99, sum(rate(grafana_plugin_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (plugin_id, endpoint, le))",
+                        "expr": "histogram_quantile(0.99, sum(rate(grafana_plugin_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (plugin_id, endpoint, le))",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -4220,7 +4220,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(grafana_live_node_num_users{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "sum(grafana_live_node_num_users{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -4248,7 +4248,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(grafana_stat_active_users{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_active_users{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "interval": "",
                         "legendFormat": "Active (stat)",
                         "range": true
@@ -4275,7 +4275,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(grafana_stat_total_users{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "max(grafana_stat_total_users{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "interval": "",
                         "legendFormat": "Total (stat)",
                         "range": true
@@ -4395,7 +4395,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "time() - max(process_start_time_seconds{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
+                        "expr": "time() - max(process_start_time_seconds{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (pod)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -4490,7 +4490,7 @@
                       },
                       "spec": {
                         "exemplar": true,
-                        "expr": "time() - max(process_start_time_seconds{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "time() - max(process_start_time_seconds{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -4587,7 +4587,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "max(kube_pod_container_status_restarts_total{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "max(kube_pod_container_status_restarts_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -4683,7 +4683,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "min(kube_pod_status_scheduled{cluster=\"$cluster\", namespace=\"$namespace\", condition=\"true\"}) by (pod)",
+                        "expr": "min(kube_pod_status_scheduled{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", condition=\"true\"}) by (pod)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -4712,7 +4712,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "min(kube_pod_status_ready{cluster=\"$cluster\", namespace=\"$namespace\", condition=\"true\"}) by (pod)",
+                        "expr": "min(kube_pod_status_ready{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", condition=\"true\"}) by (pod)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -4814,7 +4814,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.50, sum(increase(grafana_datasource_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (le, datasource) > 0)",
+                        "expr": "histogram_quantile(0.50, sum(increase(grafana_datasource_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (le, datasource) > 0)",
                         "instant": false,
                         "legendFormat": "{{datasource}}",
                         "range": true
@@ -4933,7 +4933,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(rate(grafana_http_request_duration_seconds_count{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(grafana_http_request_duration_seconds_count{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval]))",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -5094,7 +5094,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max(process_open_fds{cluster=\"$cluster\", namespace=\"$namespace\"})",
+                        "expr": "max(process_open_fds{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"})",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -5122,7 +5122,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(container_file_descriptors{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\"})",
+                        "expr": "max(container_file_descriptors{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\", container!=\"\"})",
                         "interval": "",
                         "legendFormat": "Open FDs (container)",
                         "range": true
@@ -5291,7 +5291,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(grafana_http_request_in_flight{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
+                        "expr": "sum(grafana_http_request_in_flight{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (pod)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -5473,7 +5473,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(grafana_build_info{cluster=\"$cluster\", namespace=\"$namespace\"}) by (version)",
+                        "expr": "sum(grafana_build_info{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}) by (version)",
                         "legendFormat": "{{version}}",
                         "range": true
                       },
@@ -5573,7 +5573,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(rate(net_conntrack_dialer_conn_established_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (dialer_name)",
+                        "expr": "sum(rate(net_conntrack_dialer_conn_established_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (dialer_name)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -5788,7 +5788,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(go_sql_stats_connections_idle{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "sum(go_sql_stats_connections_idle{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "interval": "",
                         "legendFormat": "idle",
                         "range": true
@@ -5815,7 +5815,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(go_sql_stats_connections_in_use{cluster=\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "sum(go_sql_stats_connections_in_use{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "interval": "",
                         "legendFormat": "in use",
                         "range": true
@@ -5935,7 +5935,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(rate(go_sql_stats_connections_blocked_seconds{cluster=\"$cluster\",namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(go_sql_stats_connections_blocked_seconds{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"}[$__rate_interval]))",
                         "interval": "",
                         "legendFormat": "{{pod}}",
                         "range": true
@@ -6054,7 +6054,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(go_sql_stats_connections_open{cluster=~\"$cluster\",namespace=\"$namespace\"})",
+                        "expr": "sum(go_sql_stats_connections_open{osparc_orchestrator=~\"$osparc_orchestrator\",namespace=\"$namespace\"})",
                         "legendFormat": "Open Connections",
                         "range": true
                       },
@@ -6079,7 +6079,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(go_sql_stats_connections_blocked_seconds{cluster=~\"$cluster\",namespace=\"$namespace\"}[$__rate_interval])) ",
+                        "expr": "sum(rate(go_sql_stats_connections_blocked_seconds{osparc_orchestrator=~\"$osparc_orchestrator\",namespace=\"$namespace\"}[$__rate_interval])) ",
                         "legendFormat": "Time spent waiting for a connection",
                         "range": true
                       },
@@ -6195,7 +6195,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(rate(redis_keyspace_hits_total{cluster=~\"$cluster\", namespace=\"$namespace\", container!=\"redis-alerting-server-exporter\"}[5m])) by (cluster, namespace, container)\n/\n(\nmax(rate(redis_keyspace_misses_total{cluster=~\"$cluster\", namespace=\"$namespace\", container!=\"redis-alerting-server-exporter\"}[5m])) by (cluster, namespace,container)\n+\nmax(rate(redis_keyspace_hits_total{cluster=~\"$cluster\", namespace=\"$namespace\", container!=\"redis-alerting-server-exporter\"}[5m])) by (cluster, namespace,container)\n)",
+                        "expr": "max(rate(redis_keyspace_hits_total{osparc_orchestrator=~\"$osparc_orchestrator\", namespace=\"$namespace\", container!=\"redis-alerting-server-exporter\"}[5m])) by (osparc_orchestrator, namespace, container)\n/\n(\nmax(rate(redis_keyspace_misses_total{osparc_orchestrator=~\"$osparc_orchestrator\", namespace=\"$namespace\", container!=\"redis-alerting-server-exporter\"}[5m])) by (osparc_orchestrator, namespace,container)\n+\nmax(rate(redis_keyspace_hits_total{osparc_orchestrator=~\"$osparc_orchestrator\", namespace=\"$namespace\", container!=\"redis-alerting-server-exporter\"}[5m])) by (osparc_orchestrator, namespace,container)\n)",
                         "legendFormat": "{{namespace}}",
                         "range": true
                       },
@@ -6312,7 +6312,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(increase(grafana_caching_retrievals{cluster=\"$cluster\", response=\"hit\"}[$__rate_interval])) by (datasource)\n/\nsum(increase(grafana_caching_retrievals{cluster=\"$cluster\"}[$__rate_interval])) by (datasource)",
+                        "expr": "sum(increase(grafana_caching_retrievals{osparc_orchestrator=\"$osparc_orchestrator\", response=\"hit\"}[$__rate_interval])) by (datasource)\n/\nsum(increase(grafana_caching_retrievals{osparc_orchestrator=\"$osparc_orchestrator\"}[$__rate_interval])) by (datasource)",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -6430,7 +6430,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.99, sum(rate(grafana_http_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (le))",
+                        "expr": "histogram_quantile(0.99, sum(rate(grafana_http_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (le))",
                         "format": "time_series",
                         "interval": "",
                         "legendFormat": "p99",
@@ -6458,7 +6458,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.95, sum(rate(grafana_http_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (le))",
+                        "expr": "histogram_quantile(0.95, sum(rate(grafana_http_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (le))",
                         "format": "time_series",
                         "interval": "",
                         "legendFormat": "p95",
@@ -6486,7 +6486,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "histogram_quantile(0.5, sum(rate(grafana_http_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (le))",
+                        "expr": "histogram_quantile(0.5, sum(rate(grafana_http_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])) by (le))",
                         "format": "time_series",
                         "interval": "",
                         "legendFormat": "p50",
@@ -6607,7 +6607,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(rate(go_sql_stats_connections_closed_max_lifetime{cluster=\"$cluster\",namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(go_sql_stats_connections_closed_max_lifetime{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"}[$__rate_interval]))",
                         "interval": "",
                         "legendFormat": "max lifetime",
                         "range": true
@@ -6634,7 +6634,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(rate(go_sql_stats_connections_closed_max_idle{cluster=\"$cluster\",namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(go_sql_stats_connections_closed_max_idle{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"}[$__rate_interval]))",
                         "interval": "",
                         "legendFormat": "max idle",
                         "range": true
@@ -6661,7 +6661,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(rate(go_sql_stats_connections_closed_max_idle_time{cluster=\"$cluster\",namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(go_sql_stats_connections_closed_max_idle_time{osparc_orchestrator=\"$osparc_orchestrator\",namespace=\"$namespace\"}[$__rate_interval]))",
                         "interval": "",
                         "legendFormat": "max idle time",
                         "range": true
@@ -6781,7 +6781,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "topk(5,\n  histogram_quantile(0.99,\n    sum by (method, handler, le) (\n      rate(grafana_http_request_duration_seconds_bucket{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n    )\n  )\n)",
+                        "expr": "topk(5,\n  histogram_quantile(0.99,\n    sum by (method, handler, le) (\n      rate(grafana_http_request_duration_seconds_bucket{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval])\n    )\n  )\n)",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -6910,7 +6910,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(rate(container_network_transmit_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(container_network_transmit_bytes_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval]))",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -6939,7 +6939,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(rate(container_network_receive_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
+                        "expr": "sum(rate(container_network_receive_bytes_total{osparc_orchestrator=\"$osparc_orchestrator\", namespace=\"$namespace\"}[$__rate_interval]))",
                         "format": "time_series",
                         "interval": "",
                         "intervalFactor": 1,
@@ -7905,7 +7905,7 @@
       {
         "kind": "QueryVariable",
         "spec": {
-          "name": "cluster",
+          "name": "osparc_orchestrator",
           "current": {
             "text": "",
             "value": ""
@@ -7922,7 +7922,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(grafana_build_info,cluster)",
+              "query": "label_values(grafana_build_info,osparc_orchestrator)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "labels": {
@@ -7933,7 +7933,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "sort": "disabled",
-          "definition": "label_values(grafana_build_info,cluster)",
+          "definition": "label_values(grafana_build_info,osparc_orchestrator)",
           "options": [],
           "multi": false,
           "includeAll": false,
@@ -7960,7 +7960,7 @@
             },
             "spec": {
               "qryType": 1,
-              "query": "label_values(grafana_build_info{cluster=\"$cluster\"},namespace)",
+              "query": "label_values(grafana_build_info{osparc_orchestrator=\"$osparc_orchestrator\"},namespace)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "labels": {
@@ -7971,7 +7971,7 @@
           "regex": "",
           "regexApplyTo": "value",
           "sort": "disabled",
-          "definition": "label_values(grafana_build_info{cluster=\"$cluster\"},namespace)",
+          "definition": "label_values(grafana_build_info{osparc_orchestrator=\"$osparc_orchestrator\"},namespace)",
           "options": [],
           "multi": false,
           "includeAll": false,

@@ -194,7 +194,7 @@ vm-k8s-stack:
     enabled: true
     spec:
       extraArgs:
-        remoteWrite.label: "cluster=kubernetes"
+        remoteWrite.label: "osparc_orchestrator=kubernetes"
         remoteWrite.maxHourlySeries: "150000" # side-effect: enables a metric used in alerts
         remoteWrite.maxDailySeries: "300000" # side-effect: enables a metric used in alerts
         remoteWrite.maxDiskUsagePerURL: "1GB"

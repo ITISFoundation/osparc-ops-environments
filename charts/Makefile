@@ -78,6 +78,9 @@ helmfile-lint: .helmfile-lint ## Lint apps
 .PHONY: helmfile-sync
 helmfile-sync: .helmfile-sync ## Deploy apps even if no changes (don't use unless you know why)
 
+.PHONY: helmfile-test
+helmfile-test: .helmfile-test ## Run Helm tests for deployed releases
+
 .PHONY: helmfile-destroy
 helmfile-destroy: guard-RELEASE .confirm-action .helmfile-destroy
 helmfile-destroy: ## Delete a particular helmfile release

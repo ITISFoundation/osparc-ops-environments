@@ -47,9 +47,9 @@ stringData:
         {{- include "vmk8s.datasource" (dict "url" $url) | nindent 8 }}
         jsonData:
           # https://docs.victoriametrics.com/victoriametrics/#prometheus-querying-api-enhancements
-          customQueryParameters: "extra_label=cluster=kubernetes"
+          customQueryParameters: "extra_label=osparc_orchestrator=kubernetes"
       - name: VictoriaMetrics Docker Swarm only
         uid: victoria-metrics-swarm
         {{- include "vmk8s.datasource" (dict "url" $url) | nindent 8 }}
         jsonData:
-          customQueryParameters: "extra_label=cluster=docker_swarm"
+          customQueryParameters: "extra_label=osparc_orchestrator=docker_swarm"

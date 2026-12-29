@@ -1,0 +1,69 @@
+# https://github.com/rustfs/rustfs/blob/1.1.0/helm/rustfs/values.yaml
+
+rustfs:
+  fullnameOverride: {{ .Release.Name }}
+
+  mode:
+    standalone:
+      enabled: true
+    distributed:
+      enabled: false
+  replicaCount: 1
+
+  image:
+    rustfs:
+      # explicit docker.io prefix: trivy config scans match the registry literally as
+      # written in the image ref, so the implicit form trips KSV-0125
+      repository: docker.io/rustfs/rustfs
+    initImage:
+      repository: docker.io/library/busybox
+
+  secret:
+    rustfs:
+      access_key: {{ requiredEnv "RUSTFS_ACCESS_KEY" | quote }}
+      secret_key: {{ requiredEnv "RUSTFS_SECRET_KEY" | quote }}
+
+  config:
+    rustfs:
+      # logs go to stdout, a log PVC would only duplicate them
+      obs_log_directory: ""
+
+  storageclass:
+    name: {{ requiredEnv "KUBERNETES_DEFAULT_STORAGE_CLASS_NAME" | quote }}
+    dataStorageSize: 1Gi
+
+  ingress:
+    enabled: false
+
+  nodeSelector:
+    node-role.kubernetes.io/ops: ""
+
+  podSecurityContext:
+    runAsNonRoot: true
+    fsGroup: 10001
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+
+  initContainer:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 100m
+        memory: 32Mi
+
+  # use in NetworkPolicy — don't rely on chart labels
+  podLabels:
+    app.simcore.io/name: rustfs
+    app.simcore.io/part-of: rustfs
