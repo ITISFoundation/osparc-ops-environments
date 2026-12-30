@@ -8,17 +8,13 @@
 [renovate_badge]:https://img.shields.io/badge/renovate-enabled-brightgreen.svg?url=https://developer.mend.io/github/ITISFoundation/osparc-ops-environments
 <!------------------------------------------------------------------------------------------>
 
-## tl;dr
-- In this repo's source path, create the file `.config.location` that contains the absolute full path to a oSparc Configuration Repo.
-- `make help`
-- For example: `make up-aws`
+## Release
 
-## Make sure to install `pre-commit`!
 ```
-pip install pre-commit
-pre-commit install
+make release-staging
+make release-prod
 ```
 
-## Concepts:
+Follow the hints `make` prints, then open the link, click **Generate release notes** and **Publish release**.
 
-The configuration (i.e. "env-vars") are seperated from the definitions of the ops-stack. In order for the ops-stack to start, configuration variables must be known. To do this, create the file `.config.location` in this repo's source path that contains the absolute full path to a oSparc Configuration Repo.
+Publishing creates the tag and the GitHub release; it does not deploy anything.
