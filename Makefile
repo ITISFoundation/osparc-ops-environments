@@ -6,7 +6,7 @@ REPO_BASE_DIR := $(shell git rev-parse --show-toplevel)
 include ${REPO_BASE_DIR}/scripts/common.Makefile
 include $(REPO_CONFIG_LOCATION)
 .DEFAULT_GOAL := help
-include ${REPO_BASE_DIR}/scripts/Makefiles/release.mk
+include ${REPO_BASE_DIR}/scripts/release.Makefile
 
 # Compile list of services
 SERVICES = $(sort $(dir $(wildcard services/*/.)))
