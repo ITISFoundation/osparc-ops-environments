@@ -13,7 +13,11 @@ export CONFIG_DIR := $(shell dirname $(REPO_CONFIG_LOCATION))
 # helm-diff renders with `helm template` by default, where `lookup` and API
 # capabilities resolve empty - charts using them would show permanent phantom diffs.
 # See https://github.com/databus23/helm-diff/issues/253
-HELM_DIFF_ENV := HELM_DIFF_USE_UPGRADE_DRY_RUN=true HELM_DIFF_OUTPUT_CONTEXT=5
+HELMFILE_ENV := HELM_DIFF_USE_UPGRADE_DRY_RUN=true HELM_DIFF_OUTPUT_CONTEXT=5
+
+# Retry failed Helm repo add/update and registry login commands; set to 0 to disable retries.
+HELMFILE_REPO_RETRIES ?= 3
+HELMFILE_ENV += HELMFILE_REPO_RETRIES="$(HELMFILE_REPO_RETRIES)"
 
 # Example of usage:
 # make helmfile-template HELMFILE_EXTRA_ARGS='--debug'
@@ -26,7 +30,7 @@ ifneq ($(strip $(RELEASE)),)
 override HELMFILE_EXTRA_ARGS += --selector 'name=$(RELEASE)'
 endif
 
-HELMFILE := $(HELM_DIFF_ENV) helmfile $(HELMFILE_EXTRA_ARGS)
+HELMFILE := $(HELMFILE_ENV) helmfile $(HELMFILE_EXTRA_ARGS)
 
 TRIVY_TEMPLATES_DIR ?= /tmp/rendered-helm-templates
 
