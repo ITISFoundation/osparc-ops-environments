@@ -5,8 +5,7 @@
   "labels": ["renovate"],
   "minimumReleaseAge": "60 days",
   "dependencyDashboard": true,
-  "ignorePaths": ["**/mise.local.toml"], // cluster-mirrored local dev tool pins, synced by hand after cluster upgrades
-  "enabledManagers": ["helmv3", "helmfile", "github-actions", "custom.regex"],
+  "enabledManagers": ["helmv3", "helmfile", "github-actions", "custom.regex", "mise"],
   "customManagers": [
     {
       "customType": "regex", // exception. avoid using custom regex unless absolutely necessary
@@ -23,6 +22,17 @@
       "description": "docker:pinDigests excludes helmv3 but not helmfile; OCI chart versions cannot carry a digest",
       "matchManagers": ["helmfile"],
       "pinDigests": false
+    },
+    {
+      "description": "mise.local.toml mirrors cluster tool versions (e.g. helm from kubespray), synced by hand after cluster upgrades",
+      "matchManagers": ["mise"],
+      "enabled": false
+    },
+    {
+      "description": "helmfile is not installed by kubespray, so it is not bound to the cluster",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["helmfile"],
+      "enabled": true
     }
   ]
 }
