@@ -17,6 +17,11 @@ description: Adds Kubernetes workloads as Helmfile releases under charts/. Use w
    Keep the files in `charts/<release-name>/`. A wrapper chart's dependency
    needs its repository under `repositories:`, or `helm dependency build` fails.
    Update repo.config with new env variables in all deployments (./charts/.deployments).
+   Every NetworkPolicy port references its source of truth. A port other
+   workloads connect to comes from a repo.config env variable, so they reuse
+   it; when the upstream image fixes the number, `fail` rendering if the value
+   differs. Any other port references the chart value that configures it, or
+   the container's port name.
 
 3. **Validate.** Use the deployment configuration and check commands from
    [Code static analysis](../../../.github/workflows/code_static_analysis.yml) and

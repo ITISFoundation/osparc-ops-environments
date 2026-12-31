@@ -405,3 +405,78 @@ misconfigurations:
       JSON, and the check's `key\s*(=|:)` pattern matches PromQL label selectors
       such as `redis_key_value{key=~".+:alive"}` and `service_key=~"..."`.
       These are metric label names, not sensitive content.
+
+  #
+  # cloudnative-pg
+  #
+  - id: AVD-KSV-0041
+    paths:
+      - "cloudnative-pg/cloudnative-pg/charts/cloudnative-pg/templates/rbac.yaml"
+      - "cloudnative-pg/cloudnative-pg/charts/plugin-barman-cloud/templates/rbac.yaml"
+    statement: >
+      The operator manages the Secrets of the PostgreSQL clusters it reconciles
+      (credentials, TLS material); the backup plugin reads the object store
+      credentials. Granted by the upstream ClusterRoles.
+
+  - id: AVD-KSV-0048
+    paths:
+      - "cloudnative-pg/cloudnative-pg/charts/cloudnative-pg/templates/rbac.yaml"
+    statement: >
+      The operator creates and deletes the instance Pods and Jobs of the
+      PostgreSQL clusters it reconciles. Granted by the upstream ClusterRole.
+
+  - id: AVD-KSV-0049
+    paths:
+      - "cloudnative-pg/cloudnative-pg/charts/cloudnative-pg/templates/rbac.yaml"
+      - "cloudnative-pg/cloudnative-pg/charts/plugin-barman-cloud/templates/additional-rbac/leader_election.yaml"
+    statement: >
+      The operator manages ConfigMaps holding monitoring queries of the clusters
+      it reconciles; both components use them for leader election. Granted by
+      the upstream roles.
+
+  - id: AVD-KSV-0053
+    paths:
+      - "cloudnative-pg/cloudnative-pg/charts/cloudnative-pg/templates/rbac.yaml"
+    statement: >
+      The operator executes commands in instance Pods for operations such as
+      switchover and fencing. Granted by the upstream ClusterRole.
+
+  - id: AVD-KSV-0056
+    paths:
+      - "cloudnative-pg/cloudnative-pg/charts/cloudnative-pg/templates/rbac.yaml"
+    statement: >
+      The operator manages the rw/ro/r Services of the clusters it reconciles.
+      Granted by the upstream ClusterRole.
+
+  - id: AVD-KSV-0114
+    paths:
+      - "cloudnative-pg/cloudnative-pg/charts/cloudnative-pg/templates/rbac.yaml"
+    statement: >
+      The operator injects its self-signed CA into its own admission webhook
+      configurations. Granted by the upstream ClusterRole.
+
+  #
+  # postgres
+  #
+  - id: AVD-KSV-0001
+    paths: &postgresPingTest
+      - "postgres/postgres/charts/cluster/templates/tests/ping.yaml"
+    statement: &postgresPingTestStatement >
+      Upstream `helm test` hook; helmfile never runs chart tests, so the Job is
+      rendered but never created.
+
+  - id: AVD-KSV-0012
+    paths: *postgresPingTest
+    statement: *postgresPingTestStatement
+
+  - id: AVD-KSV-0014
+    paths: *postgresPingTest
+    statement: *postgresPingTestStatement
+
+  - id: AVD-KSV-0104
+    paths: *postgresPingTest
+    statement: *postgresPingTestStatement
+
+  - id: AVD-KSV-0118
+    paths: *postgresPingTest
+    statement: *postgresPingTestStatement

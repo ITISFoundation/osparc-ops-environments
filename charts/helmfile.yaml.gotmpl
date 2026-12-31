@@ -29,6 +29,10 @@ repositories:
     url: https://charts.jetstack.io
   - name: headlamp
     url: https://kubernetes-sigs.github.io/headlamp/
+{{- if (.Values | get "postgres.enabled" false) }}
+  - name: cloudnative-pg
+    url: https://cloudnative-pg.github.io/charts
+{{- end }}
 {{- if (.Values | get "rustfs.enabled" false) }}
   - name: rustfs
     url: https://charts.rustfs.com
@@ -375,6 +379,55 @@ releases:
         args: ["delete", "-f", "./s3manager/namespace.yaml"]
     values:
       - ./s3manager/values.common.yaml.gotmpl
+{{- end }}
+
+{{- if (.Values | get "postgres.enabled" false) }}
+  - name: cloudnative-pg
+    namespace: {{ .Values.sharedOps.postgres.operatorNamespace }}
+    chart: ./cloudnative-pg
+    createNamespace: false
+    needs:
+      - cert-manager/cert-manager
+      - victoria-metrics-operator/prometheus-operator-crds
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./cloudnative-pg/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./cloudnative-pg/namespace.yaml"]
+    values:
+      - ./cloudnative-pg/values.yaml.gotmpl
+
+  - name: postgres
+    namespace: {{ .Values.sharedOps.postgres.namespace }}
+    chart: ./postgres
+    createNamespace: false
+    needs:
+      - {{ .Values.sharedOps.postgres.operatorNamespace }}/cloudnative-pg
+      {{- if (.Values | get "rustfs.enabled" false) }}
+      - rustfs/rustfs
+      {{- end }}
+    hooks:
+      - events:
+          - presync
+        showlogs: true
+        command: kubectl
+        args: ["apply", "-f", "./postgres/namespace.yaml"]
+      - events:
+          - postuninstall
+        showlogs: true
+        command: kubectl
+        args: ["delete", "-f", "./postgres/namespace.yaml"]
+    values:
+      - ./postgres/values.yaml.gotmpl
+      {{- range (.Values | get "postgres.extra_values_files" list) }}
+      - {{ . }}
+      {{- end }}
 {{- end }}
 
 {{- if (.Values | get "aws_ebs_csi_driver.enabled" false) }}

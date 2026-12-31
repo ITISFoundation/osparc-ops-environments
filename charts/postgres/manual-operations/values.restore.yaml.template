@@ -1,0 +1,21 @@
+# Recovery reads the previous serverName; WAL archiving writes to the unused one
+# from repo.config. https://github.com/cloudnative-pg/cloudnative-pg/issues/5203
+# https://cloudnative-pg.io/docs/1.31/recovery#restoring-into-a-cluster-with-a-backup-section
+cluster:
+  mode: recovery
+  recovery:
+    method: plugin
+    # the upstream chart passes this to the recovery plugin as serverName
+    clusterName: "${RESTORE_FROM_SERVER_NAME}"
+    pluginConfiguration:
+      name: barman-cloud.cloudnative-pg.io
+      parameters:
+        # read the ObjectStore this release already creates for backups
+        barmanObjectName: postgres-backups
+    objectStore:
+      create: false
+    # the recovery plugin reads credentials from the ObjectStore, no secret needed
+    secret:
+      create: false
+    pitrTarget:
+      time: "${RESTORE_TIME}"

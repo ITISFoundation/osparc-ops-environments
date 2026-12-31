@@ -1,0 +1,9 @@
+dependencies:
+- name: cloudnative-pg
+  repository: https://cloudnative-pg.github.io/charts
+  version: 0.30.0
+- name: plugin-barman-cloud
+  repository: https://cloudnative-pg.github.io/charts
+  version: 0.9.0
+digest: sha256:9cdcbdc719fa0474c7785332540e0a5259a54539a5975161d97ed110dc507973
+generated: "2026-12-23T12:55:54.665627709Z"
