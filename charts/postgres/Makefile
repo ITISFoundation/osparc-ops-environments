@@ -23,7 +23,7 @@ FORCE_CONFIRM ?= false
 create-manual-backup: guard-valid-POSTGRES_CLUSTER_NAME \
 					  manual-operations/manual_backup.yaml \
 					  guard-optional-bool-FORCE_CONFIRM
-create-manual-backup: ## Create a backup, BACKUP_PURPOSE says why
+create-manual-backup: ## Create a backup
 	@kubecontext=$$(kubectl config current-context); \
 	$(call confirm_action,Create a postgres backup ('$$kubecontext' cluster)?,yes,$(FORCE_CONFIRM))
 	@backup=$$(kubectl create -f manual-operations/manual_backup.yaml -o name) && \
@@ -43,7 +43,7 @@ restore-backup: ## Restore from backup (latest, or at RESTORE_TIME)
 	@$(MAKE) --no-print-directory wait-for-cluster
 	@$(MAKE) --no-print-directory create-manual-backup \
 		FORCE_CONFIRM=true \
-		BACKUP_PURPOSE="after restoring $(RESTORE_FROM_PREFIX)"
+		BACKUP_PURPOSE="after restoring $(RESTORE_FROM_SERVER_NAME)"
 
 #
 # Artifacts
@@ -58,9 +58,8 @@ manual-operations/manual_backup.yaml: manual-operations/manual_backup.yaml.templ
 
 .PHONY: manual-operations/values.restore.yaml
 manual-operations/values.restore.yaml: manual-operations/values.restore.yaml.template \
-		guard-valid-RESTORE_FROM_PREFIX
-	@source "$(REPO_CONFIG_LOCATION)" && \
-	POSTGRES_BACKUP_S3_BUCKET_NAME="$${POSTGRES_BACKUP_S3_BUCKET_NAME:?}" \
+		guard-valid-RESTORE_FROM_SERVER_NAME
+	@RESTORE_FROM_SERVER_NAME="$(RESTORE_FROM_SERVER_NAME)" \
 	RESTORE_TIME="$${RESTORE_TIME:-}" envsubst < $< > $@
 
 #
@@ -75,7 +74,7 @@ endef
 
 define confirm_restore
 context=$$(kubectl config current-context) || exit 1; \
-echo "Verify a completed backup in $$RESTORE_FROM_PREFIX and an empty destination in S3."; \
+echo "Check S3: completed backup under $$RESTORE_FROM_SERVER_NAME, empty destination."; \
 $(call confirm_action,Delete postgres in '$$context' and restore the selected backup?)
 endef
 
@@ -100,24 +99,24 @@ wait-for-backup: guard-BACKUP_NAME
 	done; \
 	echo 'Backup timed out.'; exit 1
 
-.PHONY: guard-valid-RESTORE_FROM_PREFIX
-guard-valid-RESTORE_FROM_PREFIX:
+.PHONY: guard-valid-RESTORE_FROM_SERVER_NAME
+guard-valid-RESTORE_FROM_SERVER_NAME:
 	@test "$(POSTGRES_CLUSTER_NAME)/$(POSTGRES_NAMESPACE)" = postgres/postgres || { \
 		echo 'Restore only supports the postgres release in namespace postgres.'; \
 		exit 1; \
 	}
-	@test -n "$$RESTORE_FROM_PREFIX" || { \
-		echo 'RESTORE_FROM_PREFIX is missing. Use the previous POSTGRES_BACKUP_S3_PREFIX.'; \
-		echo 'TIP: check the backup bucket for <prefix>/postgres/base/.'; \
+	@test -n "$$RESTORE_FROM_SERVER_NAME" || { \
+		echo 'RESTORE_FROM_SERVER_NAME is missing. Use the previous POSTGRES_BACKUP_SERVER_NAME.'; \
+		echo 'TIP: check the backup bucket for <server_name>/base/.'; \
 		exit 1; \
 	}
-	@[[ $$RESTORE_FROM_PREFIX =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$$ ]] || { \
-		echo 'RESTORE_FROM_PREFIX must be a single path component.'; \
+	@[[ $$RESTORE_FROM_SERVER_NAME =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$$ ]] || { \
+		echo 'RESTORE_FROM_SERVER_NAME must be a single path component.'; \
 		exit 1; \
 	}
 	@source "$(REPO_CONFIG_LOCATION)" || exit 1; \
-	test "$$RESTORE_FROM_PREFIX" != "$${POSTGRES_BACKUP_S3_PREFIX:?}" || { \
-		echo 'Source and destination match. Change POSTGRES_BACKUP_S3_PREFIX in repo.config.'; \
+	test "$$RESTORE_FROM_SERVER_NAME" != "$${POSTGRES_BACKUP_SERVER_NAME:?}" || { \
+		echo 'Source and destination match. Change POSTGRES_BACKUP_SERVER_NAME in repo.config.'; \
 		exit 1; \
 	}
 	@timestamp='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?'; \

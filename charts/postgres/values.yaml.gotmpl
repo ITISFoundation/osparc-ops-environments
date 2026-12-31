@@ -18,11 +18,12 @@ metricsNamespace: {{ .Values.sharedOps.victoriaMetrics.namespace }}
 operatorNamespace: {{ .Values.sharedOps.postgres.operatorNamespace }}
 backupS3Port: {{ $s3Endpoint.host | splitList ":" | rest | first | default (eq $s3Endpoint.scheme "http" | ternary 80 443) }}
 
-{{- /* Keep the active archive in deployment config so a rebuild renders the same destination.
+{{- /* barman-cloud writes below <destinationPath><serverName>/. The active generation lives in
+   deployment config so a rebuild renders the same archive and GitOps can restore declaratively.
    https://github.com/cloudnative-pg/cloudnative-pg/issues/5778 */}}
-{{- $prefix := requiredEnv "POSTGRES_BACKUP_S3_PREFIX" }}
-{{- if not (regexMatch `^[a-zA-Z0-9][a-zA-Z0-9._-]*$` $prefix) }}
-{{- fail "POSTGRES_BACKUP_S3_PREFIX must be a single non-empty path component" }}
+{{- $serverName := requiredEnv "POSTGRES_BACKUP_SERVER_NAME" }}
+{{- if not (regexMatch `^[a-zA-Z0-9][a-zA-Z0-9._-]*$` $serverName) }}
+{{- fail "POSTGRES_BACKUP_SERVER_NAME must be a single non-empty path component" }}
 {{- end }}
 
 cluster:
@@ -57,13 +58,20 @@ cluster:
       prometheusRule:
         excludeRules: {{ $excludedHaRules | toJson }}
 
+    # The plugin defaults serverName to the cluster name; pin the generation instead so a
+    # restore can start a fresh archive under a new serverName.
+    plugins:
+      - name: barman-cloud.cloudnative-pg.io
+        parameters:
+          serverName: {{ $serverName | quote }}
+
   backups:
     enabled: true
     method: plugin
     pluginConfiguration:
       name: barman-cloud.cloudnative-pg.io
     endpointURL: {{ requiredEnv "POSTGRES_BACKUP_S3_ENDPOINT" | quote }}
-    destinationPath: "s3://{{ requiredEnv "POSTGRES_BACKUP_S3_BUCKET_NAME" }}/{{ $prefix }}/"
+    destinationPath: "s3://{{ requiredEnv "POSTGRES_BACKUP_S3_BUCKET_NAME" }}/"
     retentionPolicy: "30d"
     s3:
       accessKey: {{ requiredEnv "POSTGRES_BACKUP_S3_ACCESS_KEY" | quote }}
@@ -73,7 +81,7 @@ cluster:
       encryption: ""
     data:
       encryption: ""
-    instanceSidecarConfiguration: &sidecar
+    instanceSidecarConfiguration:
       # self-hosted S3 rejects the checksum headers newer AWS SDKs send by default
       env:
         - name: AWS_REQUEST_CHECKSUM_CALCULATION
@@ -94,10 +102,3 @@ cluster:
         method: plugin
         pluginConfiguration:
           name: barman-cloud.cloudnative-pg.io
-
-  recovery:
-    endpointURL: {{ requiredEnv "POSTGRES_BACKUP_S3_ENDPOINT" | quote }}
-    instanceSidecarConfiguration: *sidecar
-    secret:
-      create: false
-      name: postgres-backup-s3-creds
