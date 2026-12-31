@@ -10,7 +10,7 @@ appVersion: 0.0.1
 
 dependencies:
   - name: victoria-traces-single
-    version: 0.1.11
+    version: 0.1.12
     repository: "https://victoriametrics.github.io/helm-charts/"
   - name: opentelemetry-collector
     version: 0.175.0
