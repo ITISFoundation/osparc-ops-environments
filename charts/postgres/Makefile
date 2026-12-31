@@ -36,10 +36,10 @@ create-manual-backup: ## Create a backup
 .PHONY: restore-backup
 restore-backup: manual-operations/values.restore.yaml
 restore-backup: ## Restore from backup (latest, or at RESTORE_TIME)
-	@$(call helmfile_restore,template) >/dev/null
+	@$(call helmfile_postgres_restore,template) >/dev/null
 	@$(call confirm_restore)
 	@$(call delete_postgres_cluster)
-	@$(call helmfile_restore,sync)
+	@$(call helmfile_postgres_restore,sync)
 	@$(MAKE) --no-print-directory wait-for-cluster
 	@$(MAKE) --no-print-directory create-manual-backup \
 		FORCE_CONFIRM=true \
@@ -66,10 +66,10 @@ manual-operations/values.restore.yaml: manual-operations/values.restore.yaml.tem
 # Helpers
 #
 
-define helmfile_restore
+define helmfile_postgres_restore
 $(MAKE_C) $(REPO_BASE_DIR)/charts helmfile-$(1) \
 	RELEASE=postgres \
-	HELMFILE_COMMAND_ARGS="--values $(CURDIR)/$<"
+	HELMFILE_COMMAND_ARGS="--values $(CURDIR)/manual-operations/values.restore.yaml"
 endef
 
 define confirm_restore
@@ -79,8 +79,8 @@ $(call confirm_action,Delete postgres in '$$context' and restore the selected ba
 endef
 
 define delete_postgres_cluster
-kubectl delete clusters.postgresql.cnpg.io postgres \
-	--namespace postgres \
+kubectl delete clusters.postgresql.cnpg.io $(POSTGRES_CLUSTER_NAME) \
+	--namespace $(POSTGRES_NAMESPACE) \
 	--ignore-not-found \
 	--wait
 endef
@@ -101,30 +101,19 @@ wait-for-backup: guard-BACKUP_NAME
 
 .PHONY: guard-valid-RESTORE_FROM_SERVER_NAME
 guard-valid-RESTORE_FROM_SERVER_NAME:
-	@test "$(POSTGRES_CLUSTER_NAME)/$(POSTGRES_NAMESPACE)" = postgres/postgres || { \
-		echo 'Restore only supports the postgres release in namespace postgres.'; \
-		exit 1; \
-	}
-	@test -n "$$RESTORE_FROM_SERVER_NAME" || { \
+	@if [ -z "$$RESTORE_FROM_SERVER_NAME" ]; then \
 		echo 'RESTORE_FROM_SERVER_NAME is missing. Use the previous POSTGRES_BACKUP_SERVER_NAME.'; \
 		echo 'TIP: check the backup bucket for <server_name>/base/.'; \
 		exit 1; \
-	}
-	@[[ $$RESTORE_FROM_SERVER_NAME =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$$ ]] || { \
-		echo 'RESTORE_FROM_SERVER_NAME must be a single path component.'; \
-		exit 1; \
-	}
+	fi
 	@source "$(REPO_CONFIG_LOCATION)" || exit 1; \
-	test "$$RESTORE_FROM_SERVER_NAME" != "$${POSTGRES_BACKUP_SERVER_NAME:?}" || { \
-		echo 'Source and destination match. Change POSTGRES_BACKUP_SERVER_NAME in repo.config.'; \
+	if [ "$$RESTORE_FROM_SERVER_NAME" = "$${POSTGRES_BACKUP_SERVER_NAME:?}" ]; then \
+		echo "RESTORE_FROM_SERVER_NAME and POSTGRES_BACKUP_SERVER_NAME are both '$$RESTORE_FROM_SERVER_NAME'."; \
+		echo "TIP: set POSTGRES_BACKUP_SERVER_NAME in repo.config" \
+			"to a new server name, e.g. postgres-001 --> postgres-002."; \
+		echo 'See https://cloudnative-pg.io/docs/1.31/recovery#restoring-into-a-cluster-with-a-backup-section'; \
 		exit 1; \
-	}
-	@timestamp='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?'; \
-	zone='(Z|[+-][0-9]{2}:[0-9]{2})$$'; \
-	[[ -z $$RESTORE_TIME || $$RESTORE_TIME =~ $$timestamp$$zone ]] || { \
-		echo 'RESTORE_TIME must include a timezone, e.g. 2026-12-25T10:30:36Z.'; \
-		exit 1; \
-	}
+	fi
 
 .PHONY: guard-valid-POSTGRES_NAMESPACE
 guard-valid-POSTGRES_NAMESPACE: guard-POSTGRES_NAMESPACE
@@ -147,9 +136,14 @@ guard-valid-POSTGRES_CLUSTER_NAME: guard-POSTGRES_CLUSTER_NAME guard-valid-POSTG
 		exit 1; \
 	}
 
+# Ready: recovery finished and the primary accepts connections; stays false
+# while the destination archive is occupied ('Setting up primary').
+# ContinuousArchiving: WAL reaches the new server name, so the follow-up
+# backup does not hang in 'started'/'pending'.
+# https://cloudnative-pg.io/docs/1.31/troubleshooting#conditions
 .PHONY: wait-for-cluster
 wait-for-cluster: guard-valid-POSTGRES_CLUSTER_NAME
-	# wait for postgres cluster to be ready
+	# wait for postgres cluster to be ready and archiving WAL
 	@kubectl wait clusters.postgresql.cnpg.io/$(POSTGRES_CLUSTER_NAME) \
 		--namespace $(POSTGRES_NAMESPACE) \
 		--for=condition=Ready \
