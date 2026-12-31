@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   pre-commit:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout repository
@@ -33,7 +33,7 @@ jobs:
           SKIP: no-commit-to-branch # the checkout of a push to main is on main itself
 
   helmfile-static-checks:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout repository
@@ -54,7 +54,7 @@ jobs:
         run: make --directory ./charts helmfile-template
 
   trivy-scan-charts:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     env:
       TRIVY_TEMPLATES_DIR: /tmp/rendered-helm-templates # re-used in trivy makefile targets
